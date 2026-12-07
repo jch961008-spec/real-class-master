@@ -781,6 +781,60 @@
             <div id="behaviorOfficerRolesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
 
+          <!-- 교내 활동 · 자율 동아리 · 부서 활동 (도서부·방송부 등 선택 + 부서·동아리 직접 기입) -->
+          <div id="schoolClubsDeptsBox" class="rounded-2xl border border-teal-200 bg-teal-50/45 p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-lg bg-teal-600 text-white text-[11px] font-extrabold">교내 활동 · 부서 · 동아리</span>
+                <span class="text-xs font-extrabold text-teal-950">도서부·방송부·자율 동아리 선택 및 학급·교내 부서 직접 기입</span>
+              </div>
+              <span class="text-[11px] font-semibold text-teal-800">선택·추가 즉시 문구에 자동 반영됩니다</span>
+            </div>
+
+            <!-- 교내 주요 부서·동아리 빠른 선택 그리드 -->
+            <div id="schoolClubsDeptsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+            <!-- 교사 직접 기입 영역: 부서(1인 1역·학급/교내 부서) & 자율 동아리 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 pt-1">
+              <!-- 부서 직접 기입 -->
+              <div class="rounded-xl bg-white border border-teal-200/90 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="customDeptNameInput" class="text-[11px] font-extrabold text-teal-900">
+                    🏷️ 학급·교내 부서 직접 기입 (1인 1역 · 자치 부서)
+                  </label>
+                  <select id="customDeptSemSelect" class="h-7 px-2 rounded-lg border border-teal-200 bg-teal-50/60 text-[11px] font-bold text-teal-900 focus:outline-none">
+                    <option value="">학기 미지정</option>
+                    <option value="1학기">1학기</option>
+                    <option value="2학기">2학기</option>
+                    <option value="1·2학기">1·2학기</option>
+                  </select>
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="customDeptNameInput" type="text" placeholder="예: 학습부, 환경부, 체육부, 우유급식부, 에너지지킴이" class="flex-1 h-9 px-3 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-teal-600 focus:outline-none text-xs font-medium" />
+                  <button id="btnAddCustomDept" type="button" class="h-9 px-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition shrink-0">
+                    부서 추가
+                  </button>
+                </div>
+              </div>
+
+              <!-- 자율 동아리 직접 기입 -->
+              <div class="rounded-xl bg-white border border-teal-200/90 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="customClubNameInput" class="text-[11px] font-extrabold text-teal-900">
+                    ✨ 자율 동아리 직접 기입 (학생 주도·학급 동아리)
+                  </label>
+                  <span class="text-[10px] font-semibold text-slate-400">자동 문장 생성</span>
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="customClubNameInput" type="text" placeholder="예: 보드게임 동아리, 그림책 동아리, 코딩 탐구반" class="flex-1 h-9 px-3 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-teal-600 focus:outline-none text-xs font-medium" />
+                  <button id="btnAddCustomClub" type="button" class="h-9 px-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition shrink-0">
+                    동아리 추가
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- 우리 학교·학년 전체 교육과정 주요 활동 빠른 선택 박스 -->
           <div id="schoolWideActivitiesBox" class="rounded-2xl border border-indigo-200 bg-indigo-50/45 p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -11019,6 +11073,120 @@ const OFFICER_ROLES_META = [
   }
 ];
 
+    // 교내 활동 · 부서 · 자율 동아리 데이터 (도서부, 방송부 등 교내 주요 활동)
+    const SCHOOL_CLUB_DEPT_ACTIVITIES = [
+      {
+        id: "club_library",
+        icon: "📚",
+        title: "도서부",
+        category: "교내 부서",
+        sentences: [
+          "도서부 활동에 참여하여 도서 대출과 반납, 서가 정리를 성실히 도왔으며, 친구들에게 책을 친절히 안내하여 쾌적한 독서 환경을 만드는 데 기여함.",
+          "도서부 활동에 책임감을 가지고 꾸준히 참여하여 도서관 정리와 독서 행사 운영을 꼼꼼히 지원하고, 바른 도서관 이용 문화를 이끄는 모범을 보임.",
+          "도서부 역할을 성실히 수행하며 책을 소중히 다루는 태도를 실천하고, 친구들이 도서관을 즐겁게 이용할 수 있도록 세심하게 배려함."
+        ]
+      },
+      {
+        id: "club_broadcast",
+        icon: "🎙️",
+        title: "방송부",
+        category: "교내 부서",
+        sentences: [
+          "방송부 활동에 참여하여 교내 방송 장비 점검과 진행 역할을 책임감 있게 수행하고, 또렷한 발음과 침착한 태도로 원활한 학교 방송 운영에 힘씀.",
+          "방송부 활동에서 대본 준비와 음향·영상 조작을 꼼꼼히 익혀 맡은 역할을 성실히 해냈으며, 부원들과 긴밀히 호흡을 맞추는 협력적 태도를 보임.",
+          "방송부 일원으로서 정해진 방송 시간을 철저히 지키고 돌발 상황에도 차분히 대처하며, 학교의 다양한 소식을 생생하게 전달하는 데 기여함."
+        ]
+      },
+      {
+        id: "club_peer_counsel",
+        icon: "💬",
+        title: "또래상담부",
+        category: "교내 부서",
+        sentences: [
+          "또래상담부 활동에서 친구들의 고민에 진심으로 귀 기울이고 따뜻하게 공감하며, 어려움을 겪는 친구가 학교생활에 잘 적응하도록 도왔음.",
+          "또래상담부에서 활동하며 친구들의 이야기를 비밀로 지켜 주며 신뢰를 쌓고, 배려와 존중이 넘치는 건강한 교우 관계를 가꾸는 데 기여함.",
+          "또래상담부 활동을 통해 갈등 상황에서 서로의 입장을 이해하도록 돕고, 소외되는 친구에게 먼저 다가가 따뜻한 말을 건네는 배려심을 실천함."
+        ]
+      },
+      {
+        id: "club_student_council",
+        icon: "🏛️",
+        title: "학생자치회 부서",
+        category: "학생자치",
+        sentences: [
+          "전교 학생자치회 부서 활동에 참여하여 학교 행사 기획과 캠페인 운영에 앞장서고, 친구들의 의견을 모아 실천하는 민주적 자치 역량을 보임.",
+          "학생자치회 부서원으로서 학교의 불편 사항을 스스로 살피고 개선 방안을 제안하며, 즐겁고 안전한 학교 문화를 만드는 데 주도적으로 기여함.",
+          "학생자치회 부서 회의에서 자신의 생각을 논리적으로 나누고 결정된 사항을 책임감 있게 실행하며, 학교 공동체를 위해 봉사하는 태도를 지님."
+        ]
+      },
+      {
+        id: "club_eco_guard",
+        icon: "🌿",
+        title: "환경·생태부",
+        category: "교내 부서",
+        sentences: [
+          "환경·생태부에서 활동하며 교내 분리배출 안내와 에너지 절약 캠페인을 성실히 이끌고, 깨끗하고 쾌적한 학교 환경을 가꾸는 데 모범을 보임.",
+          "교내 환경 지킴이 활동에 꾸준히 참여하여 교실과 복도의 청결을 살피고, 자원 절약과 탄소 중립 실천을 친구들에게 자연스럽게 알리는 역할을 함.",
+          "환경·생태부 활동을 통해 학교 텃밭과 생태 공간 가꾸기에 정성을 기울이며, 자연과 생명을 아끼고 존중하는 생태 시민 의식을 실천함."
+        ]
+      },
+      {
+        id: "club_safety_patrol",
+        icon: "🦺",
+        title: "안전·질서부",
+        category: "교내 부서",
+        sentences: [
+          "안전·질서부 활동에서 등하굣길과 복도 안전 수칙을 솔선수범하여 지키고, 친구들이 안전하게 이동할 수 있도록 친절하게 안내하는 책임감을 보임.",
+          "교내 안전 지킴이 역할을 성실히 수행하며 위험 요소를 미리 살피고, 질서 있는 학교생활 문화를 정착시키는 데 꾸준히 힘을 보탬.",
+          "안전·질서부에서 활동하며 차분하고 공정한 태도로 친구들의 질서 유지를 도왔으며, 공동체의 안전을 먼저 생각하는 성숙한 태도를 보임."
+        ]
+      },
+      {
+        id: "club_helper_health",
+        icon: "🩺",
+        title: "보건·급식 도우미",
+        category: "교내 봉사",
+        sentences: [
+          "보건·급식 도우미 역할을 성실히 수행하며 친구들의 위생과 질서를 세심하게 살피고, 궂은일도 밝은 표정으로 도맡아 하는 봉사 정신을 보임.",
+          "급식 및 보건 도우미 활동에서 정해진 순서를 지키며 꼼꼼히 정리하고, 친구들이 쾌적하고 건강하게 학교생활을 할 수 있도록 꾸준히 도왔음.",
+          "교내 보건·급식 봉사 활동에 책임감을 가지고 참여하여 주변을 깨끗이 정돈하고, 작은 일에도 정성을 다하는 바른 생활 태도를 실천함."
+        ]
+      },
+      {
+        id: "club_autonomous_general",
+        icon: "✨",
+        title: "자율 동아리",
+        category: "자율 동아리",
+        sentences: [
+          "관심 분야가 비슷한 친구들과 자율 동아리 활동에 주도적으로 참여하여 스스로 활동 계획을 세우고 실천하며, 자신의 흥미와 소질을 꾸준히 키워 나감.",
+          "자율 동아리에서 친구들과 아이디어를 나누고 역할을 분담하여 탐구와 체험을 이어 갔으며, 협력하며 배우는 즐거움을 몸소 실천함.",
+          "학생 주도 자율 동아리 활동에 열정을 가지고 꾸준히 참여하여 궁금한 점을 스스로 해결해 나가고, 활동 결과를 친구들과 나누며 성취감을 얻음."
+        ]
+      },
+      {
+        id: "club_sports_team",
+        icon: "🏀",
+        title: "교내 스포츠 동아리",
+        category: "교내 동아리",
+        sentences: [
+          "교내 스포츠 동아리 활동에 성실히 참여하여 꾸준한 연습으로 기량을 다지고, 팀원들과 서로 격려하며 협동심과 끈기 있는 태도를 길러 감.",
+          "스포츠 동아리에서 기초 체력 훈련과 경기 연습에 최선을 다하고, 규칙을 존중하며 동료와 호흡을 맞추는 바른 스포츠맨십을 실천함.",
+          "교내 운동 동아리 활동으로 건강한 생활 습관을 형성하였으며, 어려운 훈련 과정도 포기하지 않고 끝까지 해내는 성실함을 보임."
+        ]
+      },
+      {
+        id: "club_arts_choir",
+        icon: "🎵",
+        title: "합창·연주·예술부",
+        category: "교내 동아리",
+        sentences: [
+          "교내 예술 동아리 활동에서 친구들과 화음과 호흡을 맞추며 꾸준히 연습하고, 발표 무대에서 자신감 있게 표현하며 예술적 감수성을 넓혀 감.",
+          "합창 및 악기 연주 부서 활동에 즐겁게 참여하여 맡은 파트를 성실히 익히고, 서로의 소리에 귀 기울이며 조화로운 울림을 만들어 내는 데 기여함.",
+          "교내 문화예술 동아리에서 창의적인 표현 활동에 몰입하고, 연습 과정을 끝까지 성실히 이어 가며 예술을 향유하는 따뜻한 품성을 길러 나감."
+        ]
+      }
+    ];
+
     // 우리 학교·학년 전체 교육과정 주요 활동 데이터 (선택 즉시 자연스러운 교사 관찰 문구 자동 생성)
     const SCHOOL_WIDE_ACTIVITIES = [
       {
@@ -12460,6 +12628,9 @@ const OFFICER_ROLES_META = [
 
     function getAllBehaviorActivityMap() {
       const map = {};
+      SCHOOL_CLUB_DEPT_ACTIVITIES.forEach(item => {
+        map[item.id] = item;
+      });
       SCHOOL_WIDE_ACTIVITIES.forEach(item => {
         map[item.id] = item;
       });
@@ -12469,6 +12640,40 @@ const OFFICER_ROLES_META = [
         });
       });
       return map;
+    }
+
+
+    function buildCustomDeptSentence(rawDept, semVal, seed) {
+      const dept = String(rawDept || "").trim();
+      const prefix = semVal ? `${semVal} ` : "";
+      const isRoleNoun = /(지킴이|도우미|위원|반장|부장|팀장|담당|리더)$/.test(dept);
+      const isDeptNoun = /(부|팀|반|단|위원회|자치회)$/.test(dept);
+      const templates = isRoleNoun
+        ? [
+            `${prefix}${dept} 역할을 성실히 맡아 수행하며, 학급과 학교의 약속을 솔선수범하여 지키는 책임감 있는 태도를 보임.`,
+            `${prefix}${dept} 활동에 꾸준히 참여하여 맡은 일을 꼼꼼히 처리하고, 친구들을 세심하게 챙기며 건강한 공동체 문화를 만드는 데 기여함.`
+          ]
+        : isDeptNoun
+        ? [
+            `${prefix}${dept}에서 맡은 역할을 책임감 있게 수행하며, 친구들과 협력하여 원활한 학급 및 학교 운영에 기여함.`,
+            `${prefix}${dept} 활동에 성실히 참여하여 맡은 일을 끝까지 해내고, 공동체를 위해 먼저 나서서 돕는 따뜻한 봉사 태도를 보임.`
+          ]
+        : [
+            `${prefix}${dept} 부서 활동을 성실히 맡아 수행하며, 책임감을 가지고 맡은 일을 꼼꼼히 처리하여 학급 운영에 도움을 줌.`,
+            `${prefix}${dept} 부서에서 친구들과 협력하며 맡은 역할을 끝까지 해내고, 공동체를 배려하는 바른 생활 태도를 실천함.`
+          ];
+      return templates[Math.abs(seed || 0) % templates.length];
+    }
+
+    function buildCustomClubSentence(rawClub, seed) {
+      const club = String(rawClub || "").trim();
+      const hasClubSuffix = /(동아리|반|부|클럽|모임)$/.test(club);
+      const label = hasClubSuffix ? club : `${club} 자율 동아리`;
+      const templates = [
+        `${label} 활동에 흥미를 가지고 꾸준히 참여하며, 친구들과 아이디어를 나누고 협력하여 자신의 소질과 적성을 주도적으로 키워 감.`,
+        `${label}에서 스스로 활동 계획을 세워 성실히 실천하고, 탐구와 체험의 즐거움을 친구들과 나누며 적극적인 참여 태도를 보임.`
+      ];
+      return templates[Math.abs(seed || 0) % templates.length];
     }
 
     function hasBehaviorRoster() {
@@ -13388,6 +13593,47 @@ const OFFICER_ROLES_META = [
           });
           card.appendChild(btnRow);
           officerGrid.appendChild(card);
+        });
+      }
+
+      // 교내 활동 · 부서 · 자율 동아리 그리드 렌더링
+      const cdGrid = document.getElementById("schoolClubsDeptsGrid");
+      if (cdGrid) {
+        cdGrid.innerHTML = "";
+        SCHOOL_CLUB_DEPT_ACTIVITIES.forEach(item => {
+          const isSelected = curActIds.includes(item.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = isSelected
+            ? "p-2.5 rounded-xl border-2 border-teal-600 bg-teal-600 text-white text-left transition shadow-2xs flex items-center gap-1.5"
+            : "p-2.5 rounded-xl border border-teal-200 bg-white hover:bg-teal-50 text-slate-800 text-left transition flex items-center gap-1.5";
+          btn.innerHTML = `
+            <span class="text-sm shrink-0">${item.icon}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-extrabold truncate">${item.title}</div>
+              <div class="text-[10px] ${isSelected ? 'text-teal-100' : 'text-slate-400'} font-semibold">${item.category}</div>
+            </div>
+            <span class="text-[11px] font-extrabold shrink-0">${isSelected ? '✓' : '+'}</span>
+          `;
+          btn.addEventListener("click", () => {
+            if (inRosterMode) {
+              if (activeStu.activityIds.includes(item.id)) {
+                activeStu.activityIds = activeStu.activityIds.filter(x => x !== item.id);
+              } else {
+                activeStu.activityIds.push(item.id);
+              }
+              generateBehaviorRecords(false);
+            } else {
+              if (state.selectedActivityIds.includes(item.id)) {
+                state.selectedActivityIds = state.selectedActivityIds.filter(x => x !== item.id);
+              } else {
+                state.selectedActivityIds.push(item.id);
+              }
+              generateBehaviorRecords(true);
+            }
+            renderAll();
+          });
+          cdGrid.appendChild(btn);
         });
       }
 
@@ -17614,6 +17860,77 @@ const OFFICER_ROLES_META = [
         }
         renderAll();
       });
+
+      // 행동특성 탭: 교사 직접 기입 부서 & 자율 동아리 추가
+      const addCustomDeptHandler = () => {
+        const inp = document.getElementById("customDeptNameInput");
+        const semEl = document.getElementById("customDeptSemSelect");
+        const deptName = (inp?.value || "").trim();
+        const semVal = semEl ? semEl.value : "";
+        if (!deptName) {
+          showToast("부서명을 입력해 주세요. (예: 학습부, 환경부, 체육부, 에너지지킴이)", "warn");
+          return;
+        }
+        const activeStu = getActiveBehaviorStudent();
+        const seed = state.behaviorVariationSeed + (activeStu ? activeStu.customActivities.length : state.customActivities.length);
+        const sentence = buildCustomDeptSentence(deptName, semVal, seed);
+        if (activeStu) {
+          activeStu.customActivities.push(sentence);
+          generateBehaviorRecords(false);
+          showToast(`${activeStu.name} 학생에게 '${semVal ? semVal + " " : ""}${deptName}' 부서 활동 문구가 자동 추가되었습니다.`, "success");
+        } else {
+          state.customActivities.push(sentence);
+          generateBehaviorRecords(true);
+          showToast(`'${semVal ? semVal + " " : ""}${deptName}' 부서 활동 문구가 자동 추가되었습니다.`, "success");
+        }
+        inp.value = "";
+        renderAll();
+      };
+      const btnAddDept = document.getElementById("btnAddCustomDept");
+      if (btnAddDept) btnAddDept.addEventListener("click", addCustomDeptHandler);
+      const inpDept = document.getElementById("customDeptNameInput");
+      if (inpDept) {
+        inpDept.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addCustomDeptHandler();
+          }
+        });
+      }
+
+      const addCustomClubHandler = () => {
+        const inp = document.getElementById("customClubNameInput");
+        const clubName = (inp?.value || "").trim();
+        if (!clubName) {
+          showToast("자율 동아리명을 입력해 주세요. (예: 보드게임 동아리, 그림책 동아리)", "warn");
+          return;
+        }
+        const activeStu = getActiveBehaviorStudent();
+        const seed = state.behaviorVariationSeed + (activeStu ? activeStu.customActivities.length : state.customActivities.length);
+        const sentence = buildCustomClubSentence(clubName, seed);
+        if (activeStu) {
+          activeStu.customActivities.push(sentence);
+          generateBehaviorRecords(false);
+          showToast(`${activeStu.name} 학생에게 '${clubName}' 자율 동아리 문구가 자동 추가되었습니다.`, "success");
+        } else {
+          state.customActivities.push(sentence);
+          generateBehaviorRecords(true);
+          showToast(`'${clubName}' 자율 동아리 문구가 자동 추가되었습니다.`, "success");
+        }
+        inp.value = "";
+        renderAll();
+      };
+      const btnAddClub = document.getElementById("btnAddCustomClub");
+      if (btnAddClub) btnAddClub.addEventListener("click", addCustomClubHandler);
+      const inpClub = document.getElementById("customClubNameInput");
+      if (inpClub) {
+        inpClub.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addCustomClubHandler();
+          }
+        });
+      }
 
       // 행동특성 탭: 우리 학교·학년 전체 교육과정 주요 활동 전체 선택/해제 및 미리보기 버튼
       const btnSelAllSW = document.getElementById("btnSelectAllSchoolWide");
