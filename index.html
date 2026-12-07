@@ -856,6 +856,36 @@
             </p>
             <div id="schoolWideActivitiesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
+            <!-- 선택한 활동별 세부 사실 입력 칸 (활동 클릭 시 자동으로 열림) -->
+            <div id="selectedActivityDetailsPanel" class="rounded-xl bg-white border border-indigo-200 p-3.5 space-y-2.5 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-extrabold">세부 사실 입력</span>
+                  <span class="text-xs font-extrabold text-slate-900">선택한 활동의 실제 행동·세부 사항 입력 (입력한 사실이 그대로 반영됨)</span>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500">비워 두면 기본 사실 문구가 들어갑니다</span>
+              </div>
+              <div id="selectedActivityDetailsList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- 교사 전용: 자주 쓰는 사실 프리셋 저장 및 원클릭 적용 -->
+            <div id="behaviorFactPresetsBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs">📌</span>
+                  <span class="text-xs font-extrabold text-slate-800">자주 쓰는 사실 프리셋 (미리 저장해 두고 클릭 한 번으로 반영)</span>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500">클릭하면 현재 학생에게 즉시 추가/해제</span>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="newFactPresetInput" type="text" placeholder="예: 학교스포츠클럽 피구 종목으로 교내 리그에 출전함" class="flex-1 h-9 px-3 rounded-lg border border-slate-300 bg-white focus:border-indigo-600 focus:outline-none text-xs font-medium" />
+                <button id="btnSaveFactPreset" type="button" class="h-9 px-3.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition shrink-0">
+                  프리셋 저장
+                </button>
+              </div>
+              <div id="behaviorFactPresetsList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
             <!-- 선택 즉시 자동 작성되는 예시 미리보기 -->
             <div class="rounded-xl bg-white border border-indigo-200/90 p-3.5 space-y-2 shadow-2xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -11040,9 +11070,9 @@ const OFFICER_ROLES_META = [
     label: "학급 회장",
     icon: "🎖️",
     templates: [
-      "{sem} 학급 회장을 맡아 학급 회의에서 조용한 친구의 의견까지 세심하게 챙겨 듣고, 모두가 수긍할 수 있는 약속을 함께 이끌어 냄.",
-      "{sem} 학급 회장으로 활동하며 조회·종례 진행과 학급 행사 준비를 차분히 도맡았으며, 의견이 엇갈릴 때도 서로의 입장을 부드럽게 조율함.",
-      "{sem} 학급 회장으로서 크고 작은 학급 일을 미루지 않고 먼저 챙겼으며, 어려움이 생긴 친구에게 다가가 해결 방법을 함께 찾음."
+      "{sem} 학급 회장으로 선출되어 학급 회의 진행과 학급 행사 안내 역할을 맡아 수행함.",
+      "{sem} 학급 회장을 맡아 조회·종례 진행과 학급 공동 약속 정리를 담당함.",
+      "{sem} 학급 회장으로서 전교 학생자치회 회의에 참석해 학급 의견을 전달함."
     ]
   },
   {
@@ -11050,9 +11080,9 @@ const OFFICER_ROLES_META = [
     label: "학급 부회장",
     icon: "🏅",
     templates: [
-      "{sem} 학급 부회장으로서 회장과 역할을 나누어 학급 행사와 회의 준비를 꼼꼼히 챙기고, 뒤처지거나 소외되는 친구가 없도록 세심히 살핌.",
-      "{sem} 학급 부회장을 맡아 학급 규칙 실천과 교실 정리 정돈에 앞장섰으며, 궂은일도 밝은 표정으로 도맡아 친구들의 신뢰를 얻음.",
-      "{sem} 학급 부회장으로 활동하며 회의 기록과 안내 사항 전달을 정확히 해냈고, 친구들 사이의 작은 갈등을 원만히 풀어 주는 다리 역할을 함."
+      "{sem} 학급 부회장으로 선출되어 학급 회의 준비와 안내 사항 전달을 맡아 수행함.",
+      "{sem} 학급 부회장을 맡아 회장과 함께 학급 행사 준비와 정리 정돈을 담당함.",
+      "{sem} 학급 부회장으로서 학급 회의 내용 기록과 학급 물품 관리를 맡아 진행함."
     ]
   },
   {
@@ -11060,9 +11090,9 @@ const OFFICER_ROLES_META = [
     label: "전교 어린이 회장",
     icon: "👑",
     templates: [
-      "{sem} 전교 어린이 회장으로 활동하며 전교 다모임을 차분히 이끌고, 각 학급의 건의 사항을 정리해 학교생활 개선으로 연결함.",
-      "{sem} 전교 어린이 회장을 맡아 캠페인과 교내 행사를 기획·진행했으며, 저학년 동생들까지 배려하는 따뜻한 리더십이 돋보임.",
-      "{sem} 전교 어린이 회장으로서 학교의 크고 작은 행사에서 대표 역할을 당당히 수행하고, 친구들의 목소리를 성실히 대변함."
+      "{sem} 전교 어린이 회장으로 선출되어 전교 학생자치회 회의를 주관하고 교내 행사를 진행함.",
+      "{sem} 전교 어린이 회장을 맡아 각 학급 건의 사항을 수합해 학교 협의 자리에 전달함.",
+      "{sem} 전교 어린이 회장으로서 등굣길 캠페인과 교내 자치 행사 운영을 맡아 수행함."
     ]
   },
   {
@@ -11070,24 +11100,30 @@ const OFFICER_ROLES_META = [
     label: "전교 어린이 부회장",
     icon: "🌟",
     templates: [
-      "{sem} 전교 어린이 부회장으로서 학생자치회 회의 준비와 캠페인 운영을 성실히 지원하며, 회장과 호흡을 맞추어 전교 행사를 원활히 이끎.",
-      "{sem} 전교 어린이 부회장으로 활동하며 각 학년 친구들의 의견을 꼼꼼히 수렴해 전달하고, 학교 공동체 약속 실천에 앞장섬.",
-      "{sem} 전교 어린이 부회장을 맡아 등굣길 캠페인과 교내 봉사 활동에 꾸준히 참여하며, 책임감 있게 맡은 임무를 완수함."
+      "{sem} 전교 어린이 부회장으로 선출되어 학생자치회 회의 준비와 교내 캠페인 운영을 담당함.",
+      "{sem} 전교 어린이 부회장을 맡아 전교 다모임 안건 정리와 행사 안내 역할을 수행함.",
+      "{sem} 전교 어린이 부회장으로서 각 학년 의견을 수합하고 교내 자치 활동 진행을 지원함."
     ]
   }
 ];
 
-    // 교내 활동 · 부서 · 자율 동아리 데이터 (구체적 관찰 행동 중심, 어미 다양화)
+    // 교내 활동 · 부서 · 자율 동아리 데이터 (사실·관찰 위주 + 활동별 세부 입력 프리셋)
     const SCHOOL_CLUB_DEPT_ACTIVITIES = [
       {
         id: "club_library",
         icon: "📚",
         title: "도서부",
         category: "교내 부서",
+        detailPlaceholder: "예: 매주 화·목 점심시간 도서 대출·반납 및 서가 정리를 담당함",
+        factPresets: [
+          "도서부에서 쉬는 시간과 점심시간 도서 대출·반납 업무를 담당함.",
+          "도서부 활동으로 훼손 도서 분류와 서가 배열 정리를 수행함.",
+          "도서관 행사 운영 보조와 추천 도서 전시 준비를 맡아 진행함."
+        ],
         sentences: [
-          "도서부 활동에서 쉬는 시간마다 도서 대출·반납과 서가 정리를 꼼꼼히 도왔으며, 책을 찾는 저학년 친구에게 친절히 안내함.",
-          "도서부에서 훼손된 책을 살피고 도서관 행사 진행을 성실히 지원하며, 친구들이 책을 가까이할 수 있는 쾌적한 독서 공간을 가꾸어 감.",
-          "도서부 맡은 요일과 시간을 빠짐없이 지키며 서가 배열을 바르게 정돈하고, 추천 도서를 소개하며 책 읽는 즐거움을 나눔."
+          "도서부에서 쉬는 시간마다 도서 대출·반납과 서가 정리 역할을 담당함.",
+          "도서부 활동으로 도서관 행사 준비와 추천 도서 안내를 맡아 수행함.",
+          "도서부 정해진 요일에 빠짐없이 출석해 도서 분류와 서가 정돈을 진행함."
         ]
       },
       {
@@ -11095,10 +11131,16 @@ const OFFICER_ROLES_META = [
         icon: "🎙️",
         title: "방송부",
         category: "교내 부서",
+        detailPlaceholder: "예: 아침 교내 방송 아나운서 및 음향 장비 점검 역할을 맡아 수행함",
+        factPresets: [
+          "방송부에서 아침 교내 방송 진행과 안내 멘트 낭독을 담당함.",
+          "방송부 활동으로 행사 음향·영상 장비 점검 및 조작을 맡아 수행함.",
+          "방송부에서 교내 행사 중계 준비와 방송 대본 정리를 담당함."
+        ],
         sentences: [
-          "방송부 활동에서 아침 방송 전 음향과 대본을 미리 점검하고, 또렷한 발음과 차분한 어조로 교내 소식을 정확히 전달함.",
-          "방송부에서 카메라와 음향 장비 조작법을 익혀 행사 중계를 매끄럽게 도왔으며, 부원들과 신호를 맞추며 긴밀히 호흡함.",
-          "방송부 일원으로서 정해진 방송 시간을 철저히 지키고, 예상치 못한 기기 오류에도 당황하지 않고 침착하게 대처해 냄."
+          "방송부에서 아침 방송 장비 점검과 교내 방송 진행을 맡아 수행함.",
+          "방송부 활동으로 교내 행사 음향·영상 조작과 중계 지원을 담당함.",
+          "방송부 정해진 일정에 따라 대본 준비와 교내 안내 방송을 진행함."
         ]
       },
       {
@@ -11106,10 +11148,16 @@ const OFFICER_ROLES_META = [
         icon: "💬",
         title: "또래상담부",
         category: "교내 부서",
+        detailPlaceholder: "예: 또래상담부 교육 수료 후 친구 고민 상담 및 학교폭력 예방 캠페인에 참여함",
+        factPresets: [
+          "또래상담부 기본 교육을 이수하고 또래 상담 활동에 참여함.",
+          "또래상담부에서 친구 사랑 주간 캠페인 운영과 안내를 맡아 진행함.",
+          "또래상담부 활동으로 점심시간 상담실 운영 지원과 또래 대화 활동에 참여함."
+        ],
         sentences: [
-          "또래상담부에서 고민을 털어놓는 친구의 말을 끝까지 끊지 않고 경청하며, 따뜻한 공감의 말로 마음을 다독여 줌.",
-          "또래상담부 활동 중 친구의 비밀을 철저히 지켜 깊은 신뢰를 쌓았고, 혼자 있는 친구에게 먼저 말을 건네며 어울림을 이끌어 냄.",
-          "또래상담부에서 다툼이 생긴 친구들 사이에 서서 서로의 입장을 차분히 전달해 오해를 풀고 화해할 수 있도록 도움."
+          "또래상담부 활동에 참여해 또래 상담 교육 이수와 캠페인 운영을 수행함.",
+          "또래상담부에서 친구 사랑 주간 안내와 또래 대화 활동 진행을 담당함.",
+          "또래상담부 정기 모임에 참여해 상담 사례 나눔과 교내 홍보 활동을 진행함."
         ]
       },
       {
@@ -11117,10 +11165,16 @@ const OFFICER_ROLES_META = [
         icon: "🏛️",
         title: "학생자치회 부서",
         category: "학생자치",
+        detailPlaceholder: "예: 학생자치회 문화부에서 교내 행사 기획과 등굣길 캠페인을 진행함",
+        factPresets: [
+          "전교 학생자치회 부서 회의에 참여해 학교 행사 안건을 제안하고 정리함.",
+          "학생자치회 부서에서 등굣길 캠페인 피켓 제작과 안내를 맡아 진행함.",
+          "학생자치회 부서 활동으로 교내 자치 행사 부스 운영과 진행을 담당함."
+        ],
         sentences: [
-          "전교 학생자치회 부서 회의에서 학교생활의 불편한 점을 구체적으로 짚어 내고, 친구들과 함께 실천 가능한 개선안을 마련함.",
-          "학생자치회 부서원으로서 교내 캠페인 홍보물을 직접 제작하고 아침 등굣길 안내에 참여하며, 공동체를 위한 일에 앞장섬.",
-          "학생자치회 부서에서 결정된 행사 준비를 끝까지 책임지고 챙겼으며, 여러 학년 친구들과 의견을 나누며 민주적 소통을 익힘."
+          "전교 학생자치회 부서 회의에 참여해 교내 행사 기획과 캠페인 운영을 담당함.",
+          "학생자치회 부서에서 홍보물 제작과 아침 등굣길 안내 활동을 수행함.",
+          "학생자치회 부서 일원으로 학급별 의견 수합과 행사 진행 보조를 맡음."
         ]
       },
       {
@@ -11128,10 +11182,16 @@ const OFFICER_ROLES_META = [
         icon: "🌿",
         title: "환경·생태부",
         category: "교내 부서",
+        detailPlaceholder: "예: 점심시간 분리배출 안내 및 빈 교실 소등 확인을 맡아 수행함",
+        factPresets: [
+          "환경·생태부에서 점심시간 분리배출 안내와 확인 역할을 담당함.",
+          "환경·생태부 활동으로 빈 교실 소등 점검과 에너지 절약 캠페인에 참여함.",
+          "환경·생태부에서 학교 텃밭 물 주기와 화단 주변 정리를 맡아 수행함."
+        ],
         sentences: [
-          "환경·생태부에서 점심시간 분리배출 안내와 빈 교실 소등 확인을 꾸준히 맡아, 깨끗하고 절약하는 학교 문화를 가꾸어 감.",
-          "교내 환경 지킴이 활동으로 복도와 화단 주변 쓰레기를 먼저 주워 정리하고, 일회용품 줄이기 실천을 친구들에게 자연스럽게 전함.",
-          "환경·생태부에서 학교 텃밭 작물에 물 주기와 잡초 뽑기를 정성껏 이어 가며, 생명을 소중히 여기는 따뜻한 마음을 키움."
+          "환경·생태부에서 점심시간 분리배출 안내와 교실 소등 점검을 담당함.",
+          "환경·생태부 활동으로 교내 화단 정리와 환경 보호 캠페인에 참여함.",
+          "환경·생태부에서 학교 텃밭 가꾸기와 자원 절약 안내 역할을 수행함."
         ]
       },
       {
@@ -11139,10 +11199,16 @@ const OFFICER_ROLES_META = [
         icon: "🦺",
         title: "안전·질서부",
         category: "교내 부서",
+        detailPlaceholder: "예: 쉬는 시간 복도 우측통행 안내 및 등하굣길 안전 지킴이 활동을 수행함",
+        factPresets: [
+          "안전·질서부에서 쉬는 시간 복도 및 계단 우측통행 안내를 담당함.",
+          "안전·질서부 활동으로 등하굣길 안전 캠페인과 질서 안내에 참여함.",
+          "안전·질서부에서 교내 시설물 안전 점검 및 위험 구역 안내를 수행함."
+        ],
         sentences: [
-          "안전·질서부에서 복도 우측통행과 계단 안전 수칙을 스스로 먼저 지키고, 뛰어다니는 친구에게 부드럽게 주의를 일깨워 줌.",
-          "교내 안전 지킴이 역할을 맡아 등하굣길과 쉬는 시간 위험 요소를 살피며, 친구들이 다치지 않고 지낼 수 있도록 세심히 챙김.",
-          "안전·질서부 활동에서 편견 없이 공정한 기준으로 질서를 안내해 친구들의 공감을 얻었으며, 책임감 있게 맡은 구역을 살핌."
+          "안전·질서부에서 쉬는 시간 복도 통행 안내와 계단 안전 지킴이 역할을 담당함.",
+          "안전·질서부 활동으로 등하굣길 교통안전 캠페인과 질서 안내에 참여함.",
+          "안전·질서부 정해진 구역에서 안전 수칙 안내와 질서 유지 활동을 수행함."
         ]
       },
       {
@@ -11150,10 +11216,16 @@ const OFFICER_ROLES_META = [
         icon: "🩺",
         title: "보건·급식 도우미",
         category: "교내 봉사",
+        detailPlaceholder: "예: 점심시간 배식 질서 안내 및 교실 환기·위생 점검을 담당함",
+        factPresets: [
+          "급식 도우미로서 점심시간 배식 질서 안내와 식판 정리를 담당함.",
+          "보건 도우미로서 교실 환기, 손 소독제 점검 및 보건실 동행을 수행함.",
+          "보건·급식 도우미 역할을 맡아 정해진 요일에 위생 및 정리 정돈을 진행함."
+        ],
         sentences: [
-          "보건·급식 도우미로서 식판 정리와 배식 질서 안내를 꼼꼼히 도왔으며, 남들이 꺼리는 뒷정리까지 밝은 표정으로 도맡아 해냄.",
-          "급식 및 보건 도우미 활동을 빠짐없이 챙겨 교실 위생과 환기를 살피고, 몸이 불편한 친구를 보건실까지 동행해 주는 세심함이 돋보임.",
-          "교내 보건·급식 봉사 역할에 성실히 임하며 정해진 순서를 잘 지키고, 작은 일에도 정성을 다하는 바른 생활 습관을 지님."
+          "보건·급식 도우미로서 점심시간 배식 질서 안내와 식판 정리를 담당함.",
+          "보건 도우미 활동으로 교실 환기 점검과 아픈 친구 보건실 동행을 수행함.",
+          "보건·급식 도우미 역할을 맡아 위생 관리와 뒷정리 활동을 꾸준히 진행함."
         ]
       },
       {
@@ -11161,10 +11233,16 @@ const OFFICER_ROLES_META = [
         icon: "✨",
         title: "자율 동아리",
         category: "자율 동아리",
+        detailPlaceholder: "예: 보드게임 자율 동아리를 개설해 매주 수요일 활동 계획을 세워 운영함",
+        factPresets: [
+          "관심 분야 친구들과 자율 동아리를 구성해 주별 활동 계획을 세워 참여함.",
+          "자율 동아리에서 자료 조사와 활동 결과물 제작을 맡아 진행함.",
+          "자율 동아리 정기 활동에 참여해 탐구 주제를 정리하고 친구들과 공유함."
+        ],
         sentences: [
-          "관심사가 비슷한 친구들과 자율 동아리를 꾸려 활동 계획을 직접 세우고, 매주 탐구한 내용을 기록하며 자신의 소질을 넓혀 감.",
-          "자율 동아리에서 친구들과 역할을 나누어 자료를 조사하고 결과물을 완성했으며, 서로의 아이디어를 존중하며 협력하는 즐거움을 익힘.",
-          "학생 주도 자율 동아리 활동에 꾸준히 참여해 궁금한 주제를 깊이 파고들었고, 활동 결과를 친구들과 나누며 성취감을 얻음."
+          "관심 분야 친구들과 자율 동아리를 구성해 주별 활동 계획을 세워 참여함.",
+          "자율 동아리 활동에서 역할을 나누어 자료 조사와 결과물 제작을 수행함.",
+          "학생 주도 자율 동아리 정기 모임에 꾸준히 참여해 활동 내용을 기록함."
         ]
       },
       {
@@ -11172,10 +11250,16 @@ const OFFICER_ROLES_META = [
         icon: "🏀",
         title: "교내 스포츠 동아리",
         category: "교내 동아리",
+        detailPlaceholder: "예: 교내 농구·피구 동아리에 참여해 주 2회 연습 및 친선 경기에 출전함",
+        factPresets: [
+          "교내 스포츠 동아리에 참여해 방과 후·점심시간 정기 연습에 꾸준히 출석함.",
+          "교내 스포츠 동아리 대표로 학교 간 친선 경기 및 교내 리그에 출전함.",
+          "스포츠 동아리에서 체육 기구 준비와 경기 후 정리를 맡아 수행함."
+        ],
         sentences: [
-          "교내 스포츠 동아리 연습에 빠짐없이 참여해 기초 동작을 반복 익혔으며, 경기 중 실수한 팀원에게 괜찮다고 격려하는 배려가 돋보임.",
-          "스포츠 동아리에서 팀원들과 작전을 의논하고 맡은 수비·공격 역할을 끝까지 해내며, 승패를 넘어 정정당당히 겨루는 자세를 익힘.",
-          "교내 운동 동아리에서 힘든 체력 훈련도 포기하지 않고 끝까지 소화해 냈으며, 운동 후 기구 정리까지 스스로 챙기는 성실함이 인상적임."
+          "교내 스포츠 동아리에 참여해 정기 기초 연습과 연습 경기를 꾸준히 수행함.",
+          "교내 스포츠 동아리 활동으로 교내 리그 경기에 출전하고 기구 정리를 담당함.",
+          "교내 운동 동아리 훈련 일정에 빠짐없이 참여해 종목별 기본기를 익힘."
         ]
       },
       {
@@ -11183,25 +11267,37 @@ const OFFICER_ROLES_META = [
         icon: "🎵",
         title: "합창·연주·예술부",
         category: "교내 동아리",
+        detailPlaceholder: "예: 교내 합창부 소프라노 파트로 참여해 등굣길 음악회 무대에 오름",
+        factPresets: [
+          "교내 합창·연주부 정기 연습에 참여해 지정곡 파트를 익히고 발표 무대에 오름.",
+          "교내 예술 동아리에서 작품 제작과 교내 전시회 출품에 참여함.",
+          "합창·연주부 활동으로 등굣길 음악회 및 학교 행사 공연에 참여함."
+        ],
         sentences: [
-          "교내 예술 동아리에서 다른 파트 친구들의 소리에 귀 기울이며 화음을 맞추었고, 꾸준한 연습 끝에 무대에서 당당히 연주해 냄.",
-          "합창·연주 부서 활동에서 악보를 꼼꼼히 익혀 맡은 부분을 정확히 표현하고, 발표 준비 과정에서 친구들과 호흡을 맞추며 협동심을 다짐.",
-          "교내 문화예술 동아리에서 작품과 곡의 느낌을 풍부하게 살려 표현하며, 예술 활동의 즐거움을 일상 속에서 자연스럽게 누림."
+          "교내 예술 동아리 정기 연습에 참여해 지정곡을 익히고 교내 발표 무대에 오름.",
+          "합창·연주부에서 맡은 파트를 연습해 등굣길 음악회와 학교 행사에 참여함.",
+          "교내 문화예술 동아리 활동으로 작품을 완성해 교내 전시회에 출품함."
         ]
       }
     ];
 
-    // 우리 학교·학년 전체 교육과정 주요 활동 데이터 (구체적 관찰 행동 중심, 어미 다양화)
+    // 우리 학교·학년 전체 교육과정 주요 활동 데이터 (사실·관찰 위주 + 활동별 세부 입력 프리셋)
     const SCHOOL_WIDE_ACTIVITIES = [
       {
         id: "sw_sports_day",
         icon: "🏃",
         title: "체육대회 (가을운동회)",
         category: "학교행사",
+        detailPlaceholder: "예: 가을운동회 청팀 계주 선수로 출전하고 단체 줄다리기와 기구 정리에 참여함",
+        factPresets: [
+          "가을운동회 학년별 단체 경기와 이어달리기에 참여함.",
+          "가을운동회 계주 대표로 출전하고 응원 활동에 참여함.",
+          "가을운동회 경기 준비와 행사 종료 후 체육 기구 정리를 담당함."
+        ],
         sentences: [
-          "가을운동회 단체 경기에서 뒤처진 친구에게 먼저 다가가 응원하고 손을 맞추며, 승패보다 함께 뛰는 즐거움을 소중히 여김.",
-          "체육활동 준비 시간부터 경기 도구를 챙기고 줄을 맞추었으며, 자기 순서가 아닐 때도 큰 목소리로 반 친구들을 열정적으로 응원함.",
-          "가을운동회 경기 규칙을 스스로 지키고 상대 팀의 멋진 활약에도 아낌없이 박수를 보내는 성숙한 스포츠맨십이 인상적임."
+          "가을운동회 학년별 단체 경기와 이어달리기에 참여함.",
+          "가을운동회 준비 시간부터 경기 도구 정리와 응원 활동에 참여함.",
+          "가을운동회 전 종목에 참여하고 경기 규칙을 지키며 행사를 마무리함."
         ]
       },
       {
@@ -11209,10 +11305,16 @@ const OFFICER_ROLES_META = [
         icon: "🎭",
         title: "찾아오는 공연 참여",
         category: "예술문화",
+        detailPlaceholder: "예: 찾아오는 국악·뮤지컬 공연을 관람하고 감상 활동지를 작성함",
+        factPresets: [
+          "찾아오는 예술공연을 관람하고 감상 활동지에 느낀 점을 정리함.",
+          "찾아오는 공연 관람 시 질서를 지키며 무대 참여 코너에 직접 참여함.",
+          "찾아오는 공연 관람 후 인상 깊은 장면을 글과 그림으로 기록함."
+        ],
         sentences: [
-          "찾아오는 공연 관람 중 끝까지 바른 자세로 무대에 집중하고, 공연이 끝난 뒤 인상 깊었던 장면과 인물 표현을 친구들과 생생하게 이야기 나눔.",
-          "공연자의 움직임과 음악에 자연스럽게 호응하며 관람 예절을 잘 지켰으며, 감상 활동지에 자신만의 느낌을 꼼꼼히 기록함.",
-          "찾아오는 예술공연을 계기로 무대 예술에 큰 흥미를 느껴 관련 이야기를 스스로 찾아보고, 친구들과 감상을 나누며 표현의 폭을 넓힘."
+          "찾아오는 예술공연을 관람하고 감상 활동지에 내용을 정리함.",
+          "찾아오는 공연에 참여해 바른 관람 예절을 지키며 무대를 감상함.",
+          "찾아오는 공연 관람 후 인상 깊은 장면을 친구들과 이야기 나눔."
         ]
       },
       {
@@ -11220,10 +11322,16 @@ const OFFICER_ROLES_META = [
         icon: "🛍️",
         title: "알뜰시장 (알뜰장터)",
         category: "경제·나눔",
+        detailPlaceholder: "예: 알뜰시장에서 학급 판매 부스 가격표 작성과 계산 역할을 담당함",
+        factPresets: [
+          "알뜰시장에서 판매 물품 정리와 가격표 작성 역할을 맡아 수행함.",
+          "알뜰시장 판매 부스에서 손님 응대와 거스름돈 계산을 담당함.",
+          "가정에서 쓰지 않는 물품을 손질해 알뜰시장 나눔 활동에 참여함."
+        ],
         sentences: [
-          "알뜰시장에서 가격표를 직접 정리하고 손님에게 물건의 쓰임을 친절히 설명하며, 계산과 거스름돈 확인까지 차분하게 마무리함.",
-          "집에서 쓰지 않는 물건을 깨끗이 손질해 알뜰장터에 내놓고, 꼭 필요한 물건만 신중히 고르며 자원을 아껴 쓰는 생활 습관을 익힘.",
-          "알뜰시장 판매 부스 정리와 뒷정리까지 끝까지 남아 친구들을 도왔으며, 나눔의 의미를 행동으로 옮기는 따뜻한 마음이 돋보임."
+          "알뜰시장에서 판매 물품 정리와 계산 역할을 맡아 수행함.",
+          "알뜰시장에 나눔 물품을 준비해 참여하고 필요한 물건을 직접 구매함.",
+          "알뜰시장 판매 부스 운영과 행사 후 뒷정리 역할을 담당함."
         ]
       },
       {
@@ -11231,10 +11339,16 @@ const OFFICER_ROLES_META = [
         icon: "🎤",
         title: "학예발표회·학급 발표회",
         category: "예술문화",
+        detailPlaceholder: "예: 학급 발표회에서 리코더 합주와 합창 무대에 참여하고 사회를 맡음",
+        factPresets: [
+          "학예발표회 무대 준비에 참여해 친구들과 합주·공연을 발표함.",
+          "학급 발표회에서 사회 진행 또는 무대 소품 준비 역할을 담당함.",
+          "학예발표회 연습 기간 동안 꾸준히 참여해 본 무대 공연을 마침."
+        ],
         sentences: [
-          "학예발표회 연습 기간 동안 어려운 동작과 순서를 친구들과 반복해 맞추고, 본 무대에서 밝은 표정으로 자신 있게 표현해 냄.",
-          "학급 발표회에서 그동안 갈고닦은 재능을 성실히 선보였으며, 다른 친구들의 무대에도 따뜻한 박수로 호응하며 분위기를 북돋움.",
-          "학예발표회 소품 준비와 동선 정리에 주도적으로 참여하고, 긴장한 친구를 다독이며 함께 완성도 높은 무대를 꾸려 감."
+          "학예발표회 연습에 꾸준히 참여해 친구들과 함께 무대 공연을 발표함.",
+          "학급 발표회에서 맡은 역할을 수행하고 소품 준비와 정리를 담당함.",
+          "학예발표회 공연에 참여하고 다른 학급 무대를 끝까지 관람함."
         ]
       },
       {
@@ -11242,10 +11356,16 @@ const OFFICER_ROLES_META = [
         icon: "🚌",
         title: "현장체험학습",
         category: "체험활동",
+        detailPlaceholder: "예: 생태공원 현장체험학습에서 모둠 활동을 수행하고 체험 보고서를 작성함",
+        factPresets: [
+          "현장체험학습에 참여해 안전 수칙을 지키며 체험 프로그램을 완수함.",
+          "현장체험학습에서 모둠별 미션을 수행하고 체험 활동지를 작성함.",
+          "근거리 현장체험학습에서 이동 질서를 지키며 전시·체험 활동에 참여함."
+        ],
         sentences: [
-          "현장체험학습에서 이동 질서와 안전 수칙을 잘 지키고, 체험 활동마다 호기심을 가지고 질문하며 배운 내용을 꼼꼼히 기록함.",
-          "교실을 벗어난 체험학습 현장에서 모둠 친구들과 발맞추어 이동하고, 새로운 체험 과제에 즐겁게 몰입해 활동 결과물을 정성껏 완성함.",
-          "현장체험학습 중 공공장소 예절을 바르게 지키며 안내 설명에 귀 기울였고, 직접 보고 느낀 점을 친구들과 생생하게 나눔."
+          "현장체험학습에 참여해 안전 수칙을 지키며 체험 활동과 보고서 작성을 마침.",
+          "현장체험학습에서 모둠 친구들과 정해진 체험 코스를 함께 수행함.",
+          "현장체험학습 중 안내 사항을 따르며 직접 보고 들은 내용을 기록함."
         ]
       },
       {
@@ -11253,10 +11373,16 @@ const OFFICER_ROLES_META = [
         icon: "✍️",
         title: "작가와의 만남",
         category: "독서·인문",
+        detailPlaceholder: "예: 초청 작가의 도서를 미리 읽고 질문을 준비해 강연에 참여함",
+        factPresets: [
+          "작가와의 만남에 앞서 도서를 미리 읽고 질문을 작성해 강연에 참여함.",
+          "작가와의 만남 강연을 경청하고 인상 깊은 내용을 독서 노트에 기록함.",
+          "작가와의 만남 후 연계 독후 활동과 책 소개 활동을 수행함."
+        ],
         sentences: [
-          "작가와의 만남에 앞서 작품 속 궁금한 점을 미리 메모해 두었다가 진지하게 질문하며, 책과 이야기에 대한 깊은 관심을 드러냄.",
-          "작가 강연에서 집필 과정과 인물의 탄생 배경을 귀 기울여 듣고, 인상 깊은 구절을 독서 노트에 옮겨 적으며 생각을 넓혀 감.",
-          "작가와의 만남 이후 비슷한 주제의 책을 스스로 찾아 읽고, 자신의 감상을 친구들에게 추천하며 독서의 즐거움을 이어 감."
+          "작가와의 만남에 앞서 도서를 읽고 질문을 준비해 강연에 참여함.",
+          "작가와의 만남 강연을 듣고 인상 깊은 내용을 독서 노트에 정리함.",
+          "작가와의 만남 후 연계 도서를 찾아 읽고 감상 활동지를 작성함."
         ]
       },
       {
@@ -11264,10 +11390,16 @@ const OFFICER_ROLES_META = [
         icon: "📚",
         title: "독서 마라톤·도서관 행사",
         category: "독서·인문",
+        detailPlaceholder: "예: 독서 마라톤 목표 권수를 달성하고 독서 기록장을 꾸준히 작성함",
+        factPresets: [
+          "독서 마라톤에 참여해 정한 목표에 맞추어 책을 읽고 독서 기록장을 작성함.",
+          "세계 책의 날·독서의 달 도서관 행사에 참여해 독후 활동지를 완성함.",
+          "아침 독서 시간과 도서관 이용 시간에 꾸준히 책을 읽고 기록함."
+        ],
         sentences: [
-          "독서 마라톤 목표를 스스로 세워 매일 꾸준히 책을 읽고 기록했으며, 다양한 분야의 책을 고르게 접하며 어휘력과 문해력을 다져 감.",
-          "도서관 행사에 흥미를 가지고 참여해 책 속 인상 깊은 장면을 글과 그림으로 표현하고, 친구들과 감상을 나누며 독서 습관을 굳힘.",
-          "아침 시간과 쉬는 틈틈이 책을 펼치는 습관이 몸에 배어 있으며, 도서관 이용 예절을 바르게 지키고 책을 소중히 다룸."
+          "독서 마라톤에 참여해 매일 책을 읽고 독서 기록장을 꾸준히 작성함.",
+          "도서관 행사에 참여해 책 속 장면을 글과 그림으로 정리해 제출함.",
+          "아침 독서 시간과 도서관 이용 시간에 다양한 분야의 책을 읽음."
         ]
       },
       {
@@ -11275,10 +11407,16 @@ const OFFICER_ROLES_META = [
         icon: "📖",
         title: "온책읽기·깊이 읽기",
         category: "학교자율시간",
+        detailPlaceholder: "예: 온책읽기 도서를 끝까지 읽고 독서 토의와 질문 만들기 활동에 참여함",
+        factPresets: [
+          "온책읽기 도서를 끝까지 읽고 모둠 독서 토의에 참여함.",
+          "깊이 읽기 활동에서 스스로 질문을 만들고 자신의 생각을 글로 정리함.",
+          "온책읽기 활동지에 사건 흐름과 인물 분석 내용을 성실히 기록함."
+        ],
         sentences: [
-          "온책읽기 수업에서 긴 이야기를 끝까지 차분히 읽고, 인물의 선택에 대한 자신의 생각을 근거를 들어 조리 있게 발표함.",
-          "깊이 읽기 토의에서 책 내용을 자신의 경험과 연결 지어 이야기하고, 친구들의 색다른 해석에 귀 기울이며 생각의 폭을 넓힘.",
-          "온책읽기 활동지에 핵심 사건과 느낀 점을 성실히 정리하고, 스스로 질문을 만들어 탐구하며 깊이 있는 독서 힘을 길러 감."
+          "온책읽기 수업에서 지정 도서를 끝까지 읽고 모둠 토의에 참여함.",
+          "깊이 읽기 활동에서 질문을 만들어 친구들과 의견을 주고받음.",
+          "온책읽기 활동지에 핵심 사건과 자신의 생각을 정리해 제출함."
         ]
       },
       {
@@ -11286,10 +11424,16 @@ const OFFICER_ROLES_META = [
         icon: "🎶",
         title: "교육연극·국악 체험",
         category: "예술문화",
+        detailPlaceholder: "예: 교육연극 모둠 발표에서 역할을 맡아 연기하고 국악기 장단을 익힘",
+        factPresets: [
+          "교육연극 수업에서 모둠 대본 구성과 역할 연기에 참여함.",
+          "국악 수업에서 장단과 민요·악기 연주법을 익혀 발표함.",
+          "교육연극과 국악 체험 활동에 참여해 모둠별 발표를 마침."
+        ],
         sentences: [
-          "교육연극 활동에서 인물의 감정을 표정과 몸짓으로 실감 나게 표현하고, 국악 수업에서도 장단을 정확히 익혀 즐겁게 연주함.",
-          "교육연극 역할 놀이에서 친구들과 대사를 주고받으며 자연스럽게 호흡을 맞추었고, 우리 전통음악과 악기에 친근하게 다가감.",
-          "처음에는 쑥스러워하던 무대 표현과 국악기 연주에 꾸준히 도전해 자신감을 얻었으며, 밝은 에너지로 수업 분위기를 살림."
+          "교육연극 수업에서 역할을 맡아 대사와 동작을 연습해 모둠 발표에 참여함.",
+          "국악 수업에서 기본 장단과 악기 연주법을 익혀 합주 활동에 참여함.",
+          "교육연극·국악 체험에 참여해 친구들과 호흡을 맞추어 발표를 마침."
         ]
       },
       {
@@ -11297,10 +11441,16 @@ const OFFICER_ROLES_META = [
         icon: "👟",
         title: "스쿨런 아침 운동·아침 오아시스",
         category: "스포츠·건강",
+        detailPlaceholder: "예: 매주 아침 스쿨런 달리기와 아침 오아시스 피구 활동에 꾸준히 참여함",
+        factPresets: [
+          "스쿨런 아침 운동 시간에 정해진 거리를 꾸준히 달리고 기록을 관리함.",
+          "아침 오아시스(피구·배드민턴 등) 체육 활동에 친구들과 꾸준히 참여함.",
+          "아침 운동 후 체육 기구 정리와 교실 입실 시간을 스스로 지킴."
+        ],
         sentences: [
-          "스쿨런 아침 운동에 꾸준히 참여해 자기 페이스를 유지하며 달렸고, 활기차게 하루를 시작하는 건강한 생활 리듬을 다져 감.",
-          "아침 오아시스 체육 활동에서 친구들과 어울려 몸을 움직이고, 정해진 규칙을 잘 지키며 즐겁게 땀 흘리는 모습이 건강함.",
-          "스스로 정한 아침 운동 목표를 끝까지 지켜 내는 끈기가 돋보이며, 운동 후 교실로 돌아와 차분히 수업을 준비하는 전환이 매끄러움."
+          "스쿨런 아침 운동에 꾸준히 참여해 정해진 구간을 달리고 기록을 남김.",
+          "아침 오아시스 체육 활동에 친구들과 참여해 규칙을 지키며 운동함.",
+          "아침 운동 일정에 성실히 참여하고 운동 후 기구 정리를 담당함."
         ]
       },
       {
@@ -11308,10 +11458,16 @@ const OFFICER_ROLES_META = [
         icon: "⚽",
         title: "학교스포츠클럽·스포츠리그",
         category: "스포츠·건강",
+        detailPlaceholder: "예: 학교스포츠클럽 피구 종목에 참여해 교내 스포츠리그 경기에 출전함",
+        factPresets: [
+          "학교스포츠클럽 활동에 참여하여 교내 스포츠리그 경기에 출전함.",
+          "학교스포츠클럽 연습 시간에 꾸준히 참여하여 기초 훈련과 연습 경기를 수행함.",
+          "교내 스포츠리그에서 경기 기록 및 기구 정리 역할을 맡아 진행함."
+        ],
         sentences: [
-          "학교스포츠클럽과 스포츠리그에서 팀원들과 패스를 주고받으며 협력했고, 경기 중 지친 친구를 다독이며 끝까지 최선을 다함.",
-          "스포츠리그 경기에서 맡은 포지션을 성실히 지키고, 판정에 깨끗이 승복하며 상대 팀과 악수를 나누는 바른 경기 예절을 익힘.",
-          "학교스포츠클럽 연습에 빠짐없이 참여해 기초 체력과 경기 감각을 키웠으며, 팀워크의 소중함을 몸으로 체험함."
+          "학교스포츠클럽 활동에 참여하여 교내 스포츠리그 경기에 출전함.",
+          "학교스포츠클럽 정기 연습에 꾸준히 참여하고 연습 경기를 수행함.",
+          "교내 스포츠리그 경기에 참여하고 경기 준비와 뒷정리 역할을 맡음."
         ]
       },
       {
@@ -11319,10 +11475,16 @@ const OFFICER_ROLES_META = [
         icon: "💻",
         title: "AI 웹앱·코딩·드론 수업",
         category: "디지털·AI",
+        detailPlaceholder: "예: 교실 AI 웹앱 학습과 드론·코딩 실습 과제를 스스로 해결해 제출함",
+        factPresets: [
+          "교실 내 AI 웹앱 활용 수업에서 학습 과제 수행과 피드백 확인을 스스로 진행함.",
+          "코딩·드론 체험 수업에서 블록 코딩과 비행 조종 미션을 완수함.",
+          "디지털 기기 활용 수업에서 모둠 자료 제작과 발표 자료 정리를 맡아 수행함."
+        ],
         sentences: [
-          "교실 내 AI 웹앱 활용 수업에서 스스로 학습 결과를 점검하고 피드백을 바로 반영하며, 디지털 도구를 바르고 능숙하게 다룸.",
-          "코딩과 드론 체험에서 오류가 발생했을 때 원인을 차근차근 찾아 수정해 냈으며, 막히는 친구의 화면을 함께 살피며 도왔음.",
-          "AI 기반 프로젝트 수업에서 친구들과 아이디어를 모아 문제를 해결해 나가며, 논리적 사고력과 디지털 활용 능력을 꾸준히 키움."
+          "교실 내 AI 웹앱 활용 수업에서 과제 수행과 피드백 확인을 스스로 진행함.",
+          "코딩·드론 체험 수업에서 주어진 프로그래밍과 조종 미션을 완수함.",
+          "AI·디지털 프로젝트 수업에서 모둠별 산출물을 제작해 발표함."
         ]
       },
       {
@@ -11330,10 +11492,16 @@ const OFFICER_ROLES_META = [
         icon: "🌱",
         title: "생태 플로깅·탄소 중립 실천",
         category: "생태·환경",
+        detailPlaceholder: "예: 학교 주변 생태 플로깅에 참여하고 학급 분리배출 정리를 꾸준히 실천함",
+        factPresets: [
+          "학교 주변 생태 플로깅 활동에 참여해 쓰레기 수거와 분리배출을 수행함.",
+          "탄소 중립 실천 활동으로 개인 텀블러 사용과 교실 소등 확인을 꾸준히 진행함.",
+          "생태 체험 활동에서 주변 식물을 관찰하고 활동지에 내용을 기록함."
+        ],
         sentences: [
-          "생태 플로깅 활동에서 학교 주변의 작은 쓰레기까지 놓치지 않고 주워 분리배출하며, 생활 속 환경 보호를 행동으로 옮김.",
-          "탄소 중립 실천을 위해 개인 물병 사용과 교실 전등 끄기를 스스로 챙겼으며, 자연과 공존하는 삶의 소중함을 친구들과 나눔.",
-          "생태 체험과 환경 정화 활동에 정성껏 참여해 주변 동식물을 세심히 관찰하고, 작은 습관부터 환경을 지키는 실천력이 돋보임."
+          "학교 주변 생태 플로깅 활동에 참여해 쓰레기 수거와 분리배출을 수행함.",
+          "탄소 중립 캠페인에 참여해 개인 물병 사용과 교실 에너지 절약을 실천함.",
+          "생태 환경 정화 활동에 참여하고 관찰 내용을 활동지에 정리함."
         ]
       },
       {
@@ -11341,10 +11509,16 @@ const OFFICER_ROLES_META = [
         icon: "🛡️",
         title: "안전체험캠프",
         category: "안전·생활",
+        detailPlaceholder: "예: 안전체험캠프에서 화재 대피·심폐소생술·교통안전 실습을 수료함",
+        factPresets: [
+          "안전체험캠프에서 화재 대피, 교통안전, 응급처치 실습에 참여함.",
+          "심폐소생술 및 완강기·소화기 사용법 체험 훈련을 순서대로 수행함.",
+          "재난 대비 대피 훈련에 진지하게 참여해 지정 대피로로 질서 있게 이동함."
+        ],
         sentences: [
-          "안전체험캠프에서 화재 대피와 응급처치 순서를 정확히 익혀 실제 상황처럼 침착하게 훈련에 임했고, 배운 내용을 친구들과 되짚음.",
-          "교통·생활 안전 체험에서 안내자의 설명을 귀 기울여 듣고 절차를 꼼꼼히 따라 했으며, 평소에도 복도와 계단 안전 수칙을 잘 지킴.",
-          "안전체험캠프를 통해 위기 시 대처 요령을 몸으로 익혔으며, 교실과 학교 주변의 위험 요소를 미리 살피는 신중함이 돋보임."
+          "안전체험캠프에서 화재 대피, 교통안전, 응급처치 실습을 순서대로 수행함.",
+          "안전체험 교육에 참여해 소화기 사용법과 대피 요령을 직접 익힘.",
+          "교내 안전 훈련 시 안내에 따라 지정 대피로로 질서 있게 이동함."
         ]
       },
       {
@@ -11352,10 +11526,16 @@ const OFFICER_ROLES_META = [
         icon: "🤝",
         title: "학급 다모임·1인성 브랜드",
         category: "자치·인성",
+        detailPlaceholder: "예: 학급 다모임에서 안건을 제안하고 회의록 작성 및 학급 약속 실천을 맡음",
+        factPresets: [
+          "학급 다모임에서 학급 안건을 제안하고 토의 내용 기록을 담당함.",
+          "학급 다모임에서 정한 학급 약속을 점검표에 기록하며 꾸준히 실천함.",
+          "1학급 1인성 브랜드 활동에 참여해 고운 말 쓰기와 감사 나눔을 수행함."
+        ],
         sentences: [
-          "학급 다모임에서 친구들의 발표에 고개를 끄덕이며 경청하고, 함께 정한 학급 약속을 매일 실천하며 따뜻한 교실 분위기를 가꾸어 감.",
-          "학급 회의에서 공동의 문제를 해결할 아이디어를 차분히 제안하고, 다수의 결정이 나오면 기꺼이 따르는 민주적 태도가 바름.",
-          "1학급 1인성 브랜드 실천 활동으로 고운 말 쓰기와 감사 인사를 생활화하며, 친구들과 다툼 없이 원만하게 어울림."
+          "학급 다모임에 참여해 안건을 제안하고 토의 내용을 정리함.",
+          "학급 회의에서 정한 공동 약속을 스스로 점검하며 생활 속에서 실천함.",
+          "1학급 1인성 브랜드 실천 활동에 참여해 칭찬·감사 쪽지 나누기를 진행함."
         ]
       },
       {
@@ -11363,10 +11543,16 @@ const OFFICER_ROLES_META = [
         icon: "🧭",
         title: "진로연계교육·진로 체험",
         category: "진로·성장",
+        detailPlaceholder: "예: 진로 체험 부스에 참여하고 관심 직업 조사 보고서를 작성해 발표함",
+        factPresets: [
+          "진로연계교육에 참여해 자신의 흥미와 관심 직업을 조사해 발표함.",
+          "진로 체험 활동에서 다양한 직업 체험 부스에 참여하고 활동지를 작성함.",
+          "상급 학년 진학을 앞두고 학습·생활 계획을 스스로 세워 정리함."
+        ],
         sentences: [
-          "진로연계교육에서 자신의 흥미와 잘하는 점을 차분히 돌아보고, 앞으로 도전해 보고 싶은 분야와 실천 계획을 구체적으로 정리함.",
-          "다양한 직업 세계를 탐색하는 진로 체험에 적극적으로 질문하며 참여했고, 꿈을 이루기 위해 지금 길러야 할 습관을 스스로 찾아감.",
-          "상급 학년 진학을 앞두고 학습 계획과 생활 목표를 스스로 점검하며, 새로운 배움의 단계를 설레는 마음으로 알차게 준비함."
+          "진로연계교육에 참여해 관심 분야와 직업을 조사하고 보고서를 작성함.",
+          "진로 체험 활동에 참여해 체험 내용을 활동지에 정리해 발표함.",
+          "진로 연계 수업에서 자신의 흥미와 학습 계획을 직접 작성함."
         ]
       }
     ];
@@ -12063,9 +12249,18 @@ const OFFICER_ROLES_META = [
       selectedCompetencies: ["comp_self", "comp_community"],
       activeBehaviorCategory: "autonomy",
       selectedOfficerRoles: {},    // { class_pres: '1학기' | '2학기' | '1·2학기', class_vp: '', school_pres: '', school_vp: '' }
-      selectedActivityIds: ["act_basic_habit", "act_relation_comm", "act_child_play", "act_sel_eroul"],
+      selectedActivityIds: ["sw_sports_day", "sw_visiting_perf", "sw_flea_market"],
+      activityDetails: {},         // { [actId]: "교사가 입력한 해당 활동의 구체적 사실" }
       customActivities: [],
-      growthPotentialType: "general",
+      behaviorFactPresets: [
+        "학교스포츠클럽 활동에 참여하여 교내 스포츠리그 경기에 출전함.",
+        "가을운동회 단체 경기와 이어달리기에 참여함.",
+        "찾아오는 예술공연을 관람하고 감상 내용을 활동지에 기록함.",
+        "알뜰시장에서 물품 정리와 판매·계산 역할을 맡아 진행함.",
+        "스쿨런 아침 달리기 활동에 꾸준히 참여함.",
+        "학급 다모임에서 안건을 제안하고 회의 내용을 기록함."
+      ],
+      growthPotentialType: "none",
       behaviorCount: 3,
       behaviorVariationSeed: 0,
       behaviorRecords: [],
@@ -12117,7 +12312,7 @@ const OFFICER_ROLES_META = [
 
     function saveStateToCache() {
       try {
-        localStorage.setItem("elem_student_record_2026_v13", JSON.stringify(state));
+        localStorage.setItem("elem_student_record_2026_v14", JSON.stringify(state));
         const badge = document.getElementById("cacheStatusBadge");
         if (badge) {
           badge.textContent = "💾 자동저장됨";
@@ -12129,7 +12324,7 @@ const OFFICER_ROLES_META = [
 
     function loadStateFromCache() {
       try {
-        const raw = localStorage.getItem("elem_student_record_2026_v13");
+        const raw = localStorage.getItem("elem_student_record_2026_v14");
         if (raw) {
           const parsed = JSON.parse(raw);
           state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -12654,20 +12849,17 @@ const OFFICER_ROLES_META = [
       const isDeptNoun = /(부|팀|반|단|위원회|자치회)$/.test(dept);
       const templates = isRoleNoun
         ? [
-            `${prefix}${dept} 역할을 맡아 매일 해야 할 일을 잊지 않고 챙겼으며, 교실의 작은 불편까지 세심히 살피는 책임감이 돋보임.`,
-            `${prefix}${dept} 활동에 꾸준히 참여해 맡은 일을 꼼꼼히 마무리하고, 친구들이 불편하지 않도록 먼저 나서서 도움.`,
-            `${prefix}${dept}로서 정해진 약속을 솔선수범해 지키고, 궂은일도 밝은 표정으로 도맡아 학급 친구들의 신뢰를 얻음.`
+            `${prefix}${dept} 역할을 맡아 정해진 학급 업무를 수행함.`,
+            `${prefix}${dept} 활동에 참여해 맡은 구역 관리와 안내를 담당함.`
           ]
         : isDeptNoun
         ? [
-            `${prefix}${dept}에서 맡은 역할을 미루지 않고 성실히 해내며, 부원들과 호흡을 맞추어 학급 운영을 원활히 도움.`,
-            `${prefix}${dept} 활동에 꾸준히 참여해 필요한 준비와 정리를 꼼꼼히 챙겼으며, 공동체를 위해 먼저 움직이는 성실함이 인상적임.`,
-            `${prefix}${dept} 일원으로 친구들과 역할을 나누어 협력하고, 끝까지 책임지고 마무리하는 바른 생활 습관을 지님.`
+            `${prefix}${dept}에서 맡은 역할을 정기적으로 수행함.`,
+            `${prefix}${dept} 활동에 참여해 관련 준비와 정리를 담당함.`
           ]
         : [
-            `${prefix}${dept} 부서 활동을 맡아 해야 할 일을 차분히 정리해 처리하며, 학급 친구들을 세심히 챙겨 도움을 줌.`,
-            `${prefix}${dept} 부서에서 친구들과 협력해 맡은 임무를 끝까지 해냈으며, 공동체 약속을 잘 지키는 모범이 됨.`,
-            `${prefix}${dept} 부서 일을 꼼꼼히 살피고 정돈하며, 보이지 않는 곳에서도 성실히 역할을 다하는 책임감이 돋보임.`
+            `${prefix}${dept} 부서 역할을 맡아 학급 관련 업무를 수행함.`,
+            `${prefix}${dept} 부서 활동에 참여해 맡은 일을 처리함.`
           ];
       return templates[Math.abs(seed || 0) % templates.length];
     }
@@ -12677,11 +12869,19 @@ const OFFICER_ROLES_META = [
       const hasClubSuffix = /(동아리|반|부|클럽|모임)$/.test(club);
       const label = hasClubSuffix ? club : `${club} 자율 동아리`;
       const templates = [
-        `${label} 활동에 꾸준히 참여해 친구들과 아이디어를 주고받고, 스스로 탐구한 내용을 나누며 자신의 소질을 키워 감.`,
-        `${label}에서 활동 계획을 직접 세워 성실히 이어 갔으며, 결과물을 완성하는 과정에서 협력의 즐거움을 깊이 익힘.`,
-        `${label} 시간에 높은 집중력으로 과제에 몰입하고, 궁금한 점을 친구들과 함께 풀어 나가며 배움의 폭을 넓힘.`
+        `${label} 활동에 정기적으로 참여해 활동 과제를 수행함.`,
+        `${label}에서 친구들과 계획을 세워 탐구 및 체험 활동을 진행함.`
       ];
       return templates[Math.abs(seed || 0) % templates.length];
+    }
+
+    // 교사가 직접 입력한 사실 문장은 임의로 단어를 바꾸지 않고 마침표·어미 중복만 깔끔히 정돈
+    function formatTeacherFactSentence(rawText) {
+      let t = String(rawText || "").trim();
+      if (!t) return "";
+      t = t.replace(/([가-힣])함함\.?$/g, "$1함.").replace(/([가-힣])음함\.?$/g, "$1음.");
+      if (!/[.!?]$/.test(t)) t += ".";
+      return t;
     }
 
     function hasBehaviorRoster() {
@@ -12724,8 +12924,9 @@ const OFFICER_ROLES_META = [
           officerRoles: {},
           competencies: [...(state.selectedCompetencies.length > 0 ? state.selectedCompetencies : ["comp_comm", "comp_community"])],
           activityIds: [...(state.selectedActivityIds.length > 0 ? state.selectedActivityIds : gMeta.recommendedIds.slice(0, 3))],
+          activityDetails: {},
           customActivities: [],
-          growthPotential: state.growthPotentialType || "general",
+          growthPotential: state.growthPotentialType || "none",
           text: ""
         };
       });
@@ -12809,22 +13010,31 @@ const OFFICER_ROLES_META = [
         }
       });
 
-      // 2) 선택한 초등 교육과정 활동·교내 부서·자율 동아리 (구체적 관찰 행동 중심)
+      // 2) 선택한 초등 교육과정 활동·교내 부서·자율 동아리 (교사가 세부 사실을 입력했으면 그 사실을 그대로 반영)
+      const actDetails = profile.activityDetails || {};
       const activityParts = [];
       const pickedActs = actIds.map(id => actMap[id]).filter(Boolean);
       if (pickedActs.length > 0) {
         const rotatedActs = pickedActs.map((_, idx) => pickedActs[(idx + studentIdx) % pickedActs.length]);
         rotatedActs.forEach((act, idx) => {
-          const chosen = pickDiverseSentence(act.sentences || [], seed + idx * 3 + studentIdx, parts.concat(officerParts, activityParts), usedEndings);
-          if (chosen) activityParts.push(chosen);
+          const customDetail = (actDetails[act.id] || "").trim();
+          if (customDetail) {
+            const formatted = formatTeacherFactSentence(customDetail);
+            const ek = extractSentenceEndingKey(formatted);
+            if (ek) usedEndings.add(ek);
+            activityParts.push(formatted);
+          } else {
+            const chosen = pickDiverseSentence(act.sentences || [], seed + idx * 3 + studentIdx, parts.concat(officerParts, activityParts), usedEndings);
+            if (chosen) activityParts.push(chosen);
+          }
         });
       }
 
-      // 3) 교사 직접 기입 부서·자율 동아리·관찰 내용
+      // 3) 교사 직접 기입 부서·자율 동아리·사실 프리셋·관찰 내용
       const customParts = [];
       customActs.forEach(customTxt => {
         if (customTxt && customTxt.trim()) {
-          const norm = normalizeRecordSentence(customTxt);
+          const norm = formatTeacherFactSentence(customTxt);
           const ek = extractSentenceEndingKey(norm);
           if (ek) usedEndings.add(ek);
           customParts.push(norm);
@@ -12844,11 +13054,14 @@ const OFFICER_ROLES_META = [
         }
       }
 
-      // 학생별로 서술 순서를 자연스럽게 다변화 (관찰 활동 우선형 vs 임원·성품 우선형)
-      if (studentIdx % 2 === 1 && activityParts.length > 0 && officerParts.length === 0) {
-        parts.push(...activityParts, ...customParts, ...compParts);
+      // 실제 관찰·활동 사실(임원·선택 활동·세부 사실·프리셋)을 중심에 배치
+      if (activityParts.length > 0 || customParts.length > 0) {
+        parts.push(...officerParts, ...activityParts, ...customParts);
+        if (compParts.length > 0 && (activityParts.length + customParts.length) <= 2) {
+          parts.push(compParts[0]);
+        }
       } else {
-        parts.push(...officerParts, ...compParts, ...activityParts, ...customParts);
+        parts.push(...officerParts, ...compParts);
       }
 
       // 5) 마무리 공동체 기여·변화와 발전 가능성 문장 (어미 중복 회피)
@@ -12876,7 +13089,7 @@ const OFFICER_ROLES_META = [
         bodyText = "학급 자치 활동과 모둠 협력 과정에서 친구들의 다양한 의견을 경청하고, 학교 공동체의 약속을 솔선수범하여 지키며 따뜻한 학급 문화를 가꾸어 감.";
       }
 
-      return normalizeRecordSentence(bodyText);
+      return bodyText.replace(/\s{2,}/g, " ").trim();
     }
 
     function buildSingleBehaviorSentence(studentIdx, seedOffset) {
@@ -12887,6 +13100,7 @@ const OFFICER_ROLES_META = [
         officerRoles: state.selectedOfficerRoles || {},
         competencies: state.selectedCompetencies,
         activityIds: state.selectedActivityIds,
+        activityDetails: state.activityDetails || {},
         customActivities: state.customActivities,
         growthPotential: state.growthPotentialType
       }, studentIdx, seedOffset);
@@ -12951,8 +13165,9 @@ const OFFICER_ROLES_META = [
               officerRoles: {},
               competencies: [...(state.selectedCompetencies.length > 0 ? state.selectedCompetencies : ["comp_comm", "comp_community"])],
               activityIds: [...(state.selectedActivityIds.length > 0 ? state.selectedActivityIds : gMeta.recommendedIds.slice(0, 3))],
+              activityDetails: {},
               customActivities: [],
-              growthPotential: state.growthPotentialType || "general",
+              growthPotential: state.growthPotentialType || "none",
               text: ""
             });
           }
@@ -13718,6 +13933,146 @@ const OFFICER_ROLES_META = [
           });
           swGrid.appendChild(btn);
         });
+      }
+
+      // 선택한 활동별 세부 사실 입력 패널 렌더링 (클릭한 활동마다 세부 입력칸 + 사실 프리셋 제공)
+      const detailsPanel = document.getElementById("selectedActivityDetailsPanel");
+      const detailsList = document.getElementById("selectedActivityDetailsList");
+      if (detailsList) {
+        const curDetails = inRosterMode ? (activeStu.activityDetails || (activeStu.activityDetails = {})) : (state.activityDetails || (state.activityDetails = {}));
+        const allActMap = getAllBehaviorActivityMap();
+        detailsList.innerHTML = "";
+        if (curActIds.length === 0) {
+          detailsList.innerHTML = `<div class="text-xs text-slate-400 py-2 text-center">위에서 활동(도서부, 학교스포츠클럽, 체육대회 등)을 클릭하면 세부 사실을 입력할 수 있는 칸이 여기에 나타납니다.</div>`;
+        } else {
+          curActIds.forEach(actId => {
+            const act = allActMap[actId];
+            if (!act) return;
+            const currentVal = curDetails[actId] || "";
+            const row = document.createElement("div");
+            row.className = "rounded-xl border border-indigo-100 bg-indigo-50/35 p-2.5 space-y-1.5";
+
+            const topRow = document.createElement("div");
+            topRow.className = "flex items-center justify-between gap-2";
+            topRow.innerHTML = `<div class="flex items-center gap-1.5"><span class="text-xs">${act.icon || "📌"}</span><span class="text-xs font-extrabold text-indigo-950">${act.title}</span><span class="text-[10px] font-semibold text-indigo-600">${currentVal ? "세부 사실 적용 중" : "기본 사실 적용 중"}</span></div>`;
+            const rmBtn = document.createElement("button");
+            rmBtn.type = "button";
+            rmBtn.className = "text-[11px] font-bold text-slate-400 hover:text-rose-600 transition px-1.5";
+            rmBtn.textContent = "선택 해제 ✕";
+            rmBtn.addEventListener("click", () => {
+              if (inRosterMode) {
+                activeStu.activityIds = activeStu.activityIds.filter(x => x !== actId);
+                generateBehaviorRecords(false);
+              } else {
+                state.selectedActivityIds = state.selectedActivityIds.filter(x => x !== actId);
+                generateBehaviorRecords(true);
+              }
+              renderAll();
+            });
+            topRow.appendChild(rmBtn);
+            row.appendChild(topRow);
+
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.value = currentVal;
+            inp.placeholder = act.detailPlaceholder || `예: ${act.title}에서 실제로 참여한 역할이나 행동을 사실 위주로 입력`;
+            inp.className = "w-full h-9 px-3 rounded-lg border border-indigo-200 bg-white focus:border-indigo-600 focus:outline-none text-xs font-medium text-slate-800";
+            inp.addEventListener("input", (e) => {
+              curDetails[actId] = e.target.value;
+              generateBehaviorRecords(inRosterMode ? false : true);
+              // 입력 포커스를 잃지 않도록 미리보기 텍스트만 즉시 갱신
+              const p2Txt = document.getElementById("behPage2AutoPreviewText");
+              const barTxt = document.getElementById("activeStudentLivePreview");
+              if (inRosterMode && activeStu) {
+                if (p2Txt) p2Txt.textContent = activeStu.text || "";
+                if (barTxt) barTxt.textContent = activeStu.text || "";
+              } else if (state.behaviorRecords && state.behaviorRecords[0]) {
+                if (p2Txt) p2Txt.textContent = state.behaviorRecords[0].text || "";
+              }
+            });
+            row.appendChild(inp);
+
+            const presets = act.factPresets || (act.sentences ? act.sentences.slice(0, 2) : []);
+            if (presets.length > 0) {
+              const presetRow = document.createElement("div");
+              presetRow.className = "flex flex-wrap gap-1";
+              presets.forEach(pText => {
+                const pBtn = document.createElement("button");
+                pBtn.type = "button";
+                pBtn.className = "px-2 py-1 rounded-md bg-white hover:bg-indigo-100 border border-indigo-200/80 text-[10px] font-semibold text-indigo-900 transition text-left";
+                pBtn.textContent = `+ ${pText}`;
+                pBtn.addEventListener("click", () => {
+                  curDetails[actId] = pText;
+                  inp.value = pText;
+                  generateBehaviorRecords(inRosterMode ? false : true);
+                  renderAll();
+                });
+                presetRow.appendChild(pBtn);
+              });
+              row.appendChild(presetRow);
+            }
+
+            detailsList.appendChild(row);
+          });
+        }
+      }
+
+      // 교사 전용: 자주 쓰는 사실 프리셋 목록 렌더링
+      const presetsListEl = document.getElementById("behaviorFactPresetsList");
+      if (presetsListEl) {
+        if (!Array.isArray(state.behaviorFactPresets)) state.behaviorFactPresets = [];
+        presetsListEl.innerHTML = "";
+        if (state.behaviorFactPresets.length === 0) {
+          presetsListEl.innerHTML = `<span class="text-[11px] text-slate-400">저장된 프리셋이 없습니다. 위 입력칸에 자주 쓰는 사실 문구를 적어 저장해 보세요.</span>`;
+        } else {
+          state.behaviorFactPresets.forEach((presetText, pIdx) => {
+            const isApplied = curCustomActs.includes(presetText);
+            const wrap = document.createElement("div");
+            wrap.className = isApplied
+              ? "inline-flex items-center rounded-lg border-2 border-emerald-600 bg-emerald-600 text-white text-[11px] font-bold overflow-hidden shadow-2xs"
+              : "inline-flex items-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:border-indigo-400 text-[11px] font-semibold overflow-hidden";
+
+            const applyBtn = document.createElement("button");
+            applyBtn.type = "button";
+            applyBtn.className = "px-2.5 py-1.5 text-left transition";
+            applyBtn.textContent = `${isApplied ? "✓ " : "+ "}${presetText}`;
+            applyBtn.addEventListener("click", () => {
+              if (inRosterMode) {
+                if (activeStu.customActivities.includes(presetText)) {
+                  activeStu.customActivities = activeStu.customActivities.filter(x => x !== presetText);
+                } else {
+                  activeStu.customActivities.push(presetText);
+                }
+                generateBehaviorRecords(false);
+              } else {
+                if (state.customActivities.includes(presetText)) {
+                  state.customActivities = state.customActivities.filter(x => x !== presetText);
+                } else {
+                  state.customActivities.push(presetText);
+                }
+                generateBehaviorRecords(true);
+              }
+              renderAll();
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.title = "프리셋 삭제";
+            delBtn.className = isApplied
+              ? "px-2 py-1.5 bg-emerald-700 hover:bg-rose-600 text-white text-[10px] font-extrabold transition"
+              : "px-2 py-1.5 bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-[10px] font-extrabold transition";
+            delBtn.textContent = "✕";
+            delBtn.addEventListener("click", () => {
+              state.behaviorFactPresets.splice(pIdx, 1);
+              saveStateToCache();
+              renderBehaviorControls();
+            });
+
+            wrap.appendChild(applyBtn);
+            wrap.appendChild(delBtn);
+            presetsListEl.appendChild(wrap);
+          });
+        }
       }
 
       // 페이지 2 실시간 자동 작성 예시 미리보기 갱신
@@ -17905,6 +18260,44 @@ const OFFICER_ROLES_META = [
         }
         renderAll();
       });
+
+      // 행동특성 탭: 자주 쓰는 사실 프리셋 저장
+      const saveFactPresetHandler = () => {
+        const inp = document.getElementById("newFactPresetInput");
+        const val = formatTeacherFactSentence(inp?.value || "");
+        if (!val) {
+          showToast("저장할 사실 문구를 입력해 주세요. (예: 학교스포츠클럽 피구 경기에 출전함)", "warn");
+          return;
+        }
+        if (!Array.isArray(state.behaviorFactPresets)) state.behaviorFactPresets = [];
+        if (!state.behaviorFactPresets.includes(val)) {
+          state.behaviorFactPresets.unshift(val);
+        }
+        // 저장과 동시에 현재 학생에게도 바로 반영
+        const activeStu = getActiveBehaviorStudent();
+        if (activeStu) {
+          if (!activeStu.customActivities.includes(val)) activeStu.customActivities.push(val);
+          generateBehaviorRecords(false);
+        } else {
+          if (!state.customActivities.includes(val)) state.customActivities.push(val);
+          generateBehaviorRecords(true);
+        }
+        inp.value = "";
+        saveStateToCache();
+        renderAll();
+        showToast("사실 프리셋이 저장되었으며 현재 학생 문구에도 바로 반영되었습니다.", "success");
+      };
+      const btnSavePreset = document.getElementById("btnSaveFactPreset");
+      if (btnSavePreset) btnSavePreset.addEventListener("click", saveFactPresetHandler);
+      const inpNewPreset = document.getElementById("newFactPresetInput");
+      if (inpNewPreset) {
+        inpNewPreset.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            saveFactPresetHandler();
+          }
+        });
+      }
 
       // 행동특성 탭: 교사 직접 기입 부서 & 자율 동아리 추가
       const addCustomDeptHandler = () => {
