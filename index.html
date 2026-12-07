@@ -12260,7 +12260,7 @@ const OFFICER_ROLES_META = [
         "스쿨런 아침 달리기 활동에 꾸준히 참여함.",
         "학급 다모임에서 안건을 제안하고 회의 내용을 기록함."
       ],
-      growthPotentialType: "none",
+      growthPotentialType: "general",
       behaviorCount: 3,
       behaviorVariationSeed: 0,
       behaviorRecords: [],
@@ -12312,7 +12312,7 @@ const OFFICER_ROLES_META = [
 
     function saveStateToCache() {
       try {
-        localStorage.setItem("elem_student_record_2026_v14", JSON.stringify(state));
+        localStorage.setItem("elem_student_record_2026_v15", JSON.stringify(state));
         const badge = document.getElementById("cacheStatusBadge");
         if (badge) {
           badge.textContent = "💾 자동저장됨";
@@ -12324,7 +12324,7 @@ const OFFICER_ROLES_META = [
 
     function loadStateFromCache() {
       try {
-        const raw = localStorage.getItem("elem_student_record_2026_v14");
+        const raw = localStorage.getItem("elem_student_record_2026_v15");
         if (raw) {
           const parsed = JSON.parse(raw);
           state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -12926,7 +12926,7 @@ const OFFICER_ROLES_META = [
           activityIds: [...(state.selectedActivityIds.length > 0 ? state.selectedActivityIds : gMeta.recommendedIds.slice(0, 3))],
           activityDetails: {},
           customActivities: [],
-          growthPotential: state.growthPotentialType || "none",
+          growthPotential: state.growthPotentialType || "general",
           text: ""
         };
       });
@@ -13041,12 +13041,11 @@ const OFFICER_ROLES_META = [
         }
       });
 
-      // 4) 초등 핵심역량 관찰 문장 (활동이 충분하면 1개, 적으면 최대 2개로 균형 조절)
+      // 4) 초등 핵심역량 문장 (이 학생이 어떤 학생인지 성품·역량 반영 — 선택한 역량 항상 반영)
       const compParts = [];
       const pickedComps = CORE_COMPETENCIES.filter(c => compIds.includes(c.id));
       if (pickedComps.length > 0) {
-        const existingCount = officerParts.length + activityParts.length + customParts.length;
-        const maxCompSent = existingCount >= 2 ? 1 : Math.min(2, pickedComps.length);
+        const maxCompSent = Math.min(2, pickedComps.length);
         for (let i = 0; i < maxCompSent; i++) {
           const comp = pickedComps[(seed + i) % pickedComps.length];
           const chosen = pickDiverseSentence(comp.sentences || [], seed + i * 2 + studentIdx, parts.concat(officerParts, activityParts, customParts, compParts), usedEndings);
@@ -13054,14 +13053,13 @@ const OFFICER_ROLES_META = [
         }
       }
 
-      // 실제 관찰·활동 사실(임원·선택 활동·세부 사실·프리셋)을 중심에 배치
-      if (activityParts.length > 0 || customParts.length > 0) {
-        parts.push(...officerParts, ...activityParts, ...customParts);
-        if (compParts.length > 0 && (activityParts.length + customParts.length) <= 2) {
-          parts.push(compParts[0]);
-        }
-      } else {
-        parts.push(...officerParts, ...compParts);
+      // 구성: [학생 핵심역량·성품] + [임원·실제 참여 활동 사실] + [변화·발전 모습]
+      if (compParts.length > 0) {
+        parts.push(compParts[0]);
+      }
+      parts.push(...officerParts, ...activityParts, ...customParts);
+      if (compParts.length > 1) {
+        parts.push(compParts[1]);
       }
 
       // 5) 마무리 공동체 기여·변화와 발전 가능성 문장 (어미 중복 회피)
@@ -13167,7 +13165,7 @@ const OFFICER_ROLES_META = [
               activityIds: [...(state.selectedActivityIds.length > 0 ? state.selectedActivityIds : gMeta.recommendedIds.slice(0, 3))],
               activityDetails: {},
               customActivities: [],
-              growthPotential: state.growthPotentialType || "none",
+              growthPotential: state.growthPotentialType || "general",
               text: ""
             });
           }
