@@ -903,7 +903,7 @@
           </div>
 
           <!-- 카테고리별 활동 칩 목록 -->
-          <div id="behaviorActivityChipList" class="space-y-2.5 max-h-80 overflow-y-auto custom-scroll pr-1"></div>
+          <div id="behaviorActivityChipList" class="space-y-2.5 min-h-[260px] max-h-80 overflow-y-auto custom-scroll pr-1"></div>
 
           <!-- 선생님 직접 활동 추가 입력칸 (높이 h-11 통일) -->
           <div class="pt-4 border-t border-slate-100 space-y-2">
@@ -12930,6 +12930,7 @@ const OFFICER_ROLES_META = [
     // 7. 페이지 분할 위저드 렌더링 엔진 (한 화면에 하나의 단계만 깔끔하게 표시)
     // =========================================================================
     function renderAll() {
+      const savedScrollY = window.scrollY;
       syncCustomAutonomousToDB();
       renderTopNavigationAndStepper();
 
@@ -12939,80 +12940,70 @@ const OFFICER_ROLES_META = [
       const autoSec = document.getElementById("autonomousManagerSection");
       const bottomNav = document.getElementById("wizardBottomNavBar");
 
-      // 기본 전체 숨김 후 현재 페이지(Step)만 노출
-      startSec.classList.add("hidden");
-      leftPanel.classList.add("hidden");
-      rightPanel.classList.add("hidden");
-      autoSec.classList.add("hidden");
-      bottomNav.classList.add("hidden");
+      const isStart = state.wizardStep === 0;
+      const isAuto = !isStart && state.activeBranch === "autonomous";
+      const isSubj = !isStart && state.activeBranch === "subject";
+      const isBeh = !isStart && state.activeBranch === "behavior";
+      const showLeft = (isSubj && state.wizardStep >= 1 && state.wizardStep <= 4) || (isBeh && state.wizardStep >= 1 && state.wizardStep <= 4);
+      const showRight = (isSubj || isBeh) && state.wizardStep === 5;
+      const showBottom = isSubj || isBeh;
 
-      // 1) 스타트 페이지 (wizardStep === 0)
-      if (state.wizardStep === 0) {
-        startSec.classList.remove("hidden");
+      // 이미 보이는 패널을 잠깐 hidden 처리해 스크롤이 맨 위로 튀는 현상 방지
+      startSec.classList.toggle("hidden", !isStart);
+      autoSec.classList.toggle("hidden", !isAuto);
+      leftPanel.classList.toggle("hidden", !showLeft);
+      rightPanel.classList.toggle("hidden", !showRight);
+      bottomNav.classList.toggle("hidden", !showBottom);
+
+      if (isStart) {
         return;
       }
 
-      // 2) 학교자율시간 편집·파일 탑재 탭 (activeBranch === 'autonomous')
-      if (state.activeBranch === "autonomous") {
-        autoSec.classList.remove("hidden");
+      if (isAuto) {
         renderAutonomousManager();
+        if (window.scrollY !== savedScrollY) window.scrollTo(0, savedScrollY);
         return;
       }
 
-      // 3) 교과학습발달상황 1~5 페이지
-      if (state.activeBranch === "subject") {
-        bottomNav.classList.remove("hidden");
+      if (isSubj) {
         document.getElementById("subjectControlsContainer").classList.remove("hidden");
         document.getElementById("behaviorControlsContainer").classList.add("hidden");
 
         ["subjPage1", "subjPage2", "subjPage3", "subjPage4"].forEach((pid, idx) => {
           const el = document.getElementById(pid);
-          if (el) {
-            if (state.wizardStep === idx + 1) el.classList.remove("hidden");
-            else el.classList.add("hidden");
-          }
+          if (el) el.classList.toggle("hidden", state.wizardStep !== idx + 1);
         });
 
         renderSubjectControls();
 
-        if (state.wizardStep >= 1 && state.wizardStep <= 4) {
-          leftPanel.classList.remove("hidden");
-        } else if (state.wizardStep === 5) {
-          rightPanel.classList.remove("hidden");
+        if (showRight) {
           renderEditableBoxes(state.subjectRecords, "subject", "editableBoxesContainer");
           renderNeisPreviewTable(state.subjectRecords, "subject");
         }
         renderBottomNavBar();
+        if (window.scrollY !== savedScrollY) window.scrollTo(0, savedScrollY);
         return;
       }
 
-      // 4) 행동특성 및 종합의견 1~5 페이지
-      if (state.activeBranch === "behavior") {
-        bottomNav.classList.remove("hidden");
+      if (isBeh) {
         document.getElementById("subjectControlsContainer").classList.add("hidden");
         document.getElementById("behaviorControlsContainer").classList.remove("hidden");
 
         ["behPage1", "behPage2", "behPage3", "behPage4"].forEach((pid, idx) => {
           const el = document.getElementById(pid);
-          if (el) {
-            if (state.wizardStep === idx + 1) el.classList.remove("hidden");
-            else el.classList.add("hidden");
-          }
+          if (el) el.classList.toggle("hidden", state.wizardStep !== idx + 1);
         });
 
         renderBehaviorControls();
 
-        if (state.wizardStep >= 1 && state.wizardStep <= 3) {
-          leftPanel.classList.remove("hidden");
-        } else if (state.wizardStep === 4) {
-          leftPanel.classList.remove("hidden");
+        if (state.wizardStep === 4) {
           renderEditableBoxes(state.behaviorRecords, "behavior", "behaviorStep4BoxesContainer");
-        } else if (state.wizardStep === 5) {
-          rightPanel.classList.remove("hidden");
+        } else if (showRight) {
           renderEditableBoxes(state.behaviorRecords, "behavior", "editableBoxesContainer");
           renderNeisPreviewTable(state.behaviorRecords, "behavior");
         }
         renderBottomNavBar();
+        if (window.scrollY !== savedScrollY) window.scrollTo(0, savedScrollY);
       }
     }
 
@@ -13104,10 +13095,11 @@ const OFFICER_ROLES_META = [
         }
         btn.textContent = `${isDone ? "✓ " : ""}${item.shortTitle}`;
         btn.addEventListener("click", () => {
+          const changed = state.wizardStep !== item.step;
           state.wizardStep = item.step;
           saveStateToCache();
           renderAll();
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          if (changed) window.scrollTo({ top: 0, behavior: "smooth" });
         });
         grid.appendChild(btn);
       });
@@ -13396,6 +13388,7 @@ const OFFICER_ROLES_META = [
     // 9. 분기 2 (행동특성 및 종합의견) 컨트롤 렌더링
     // =========================================================================
     function renderBehaviorControls() {
+      const savedBehScrollY = window.scrollY;
       const bGrade = state.behaviorGrade || 6;
       const semLabels = { none: "연간 종합", sem1: "(1학기) 표기", sem2: "(2학기) 표기", both: "(1·2학기) 병기" };
       const activeStu = getActiveBehaviorStudent();
@@ -13835,6 +13828,9 @@ const OFFICER_ROLES_META = [
           btn.className = "bcount-preset-btn h-11 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-700 flex items-center justify-center";
         }
       });
+      if (window.scrollY !== savedBehScrollY) {
+        window.scrollTo(0, savedBehScrollY);
+      }
     }
 
     // =========================================================================
