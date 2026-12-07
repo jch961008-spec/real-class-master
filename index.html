@@ -634,6 +634,41 @@
       <!-- ===================================================== -->
       <div id="behaviorControlsContainer" class="hidden space-y-5">
 
+        <!-- [명단 연동 모드] 현재 선택된 학생 전환 바 & 실시간 미리보기 (명단 입력 시 페이지 1~4 상단에 표시) -->
+        <div id="behaviorActiveStudentBar" class="hidden bg-emerald-950 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3 border border-emerald-800">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-xs font-extrabold">학생별 맞춤 선택 모드</span>
+              <span id="activeStudentHeading" class="text-sm sm:text-base font-extrabold text-emerald-100">
+                현재 선택 학생: 1번 김민준
+              </span>
+              <span id="activeStudentStatsBadge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-100 text-[11px] font-bold">
+                역량 2개 · 활동 4개 선택됨
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnPrevBehaviorStudent" type="button" class="h-8 px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold transition">
+                ◀ 이전 학생
+              </button>
+              <button id="btnNextBehaviorStudent" type="button" class="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold transition">
+                다음 학생 ▶
+              </button>
+            </div>
+          </div>
+
+          <!-- 학생 명단 버튼 가로 목록 (클릭 시 해당 학생의 역량·활동 설정으로 즉시 전환) -->
+          <div id="behaviorStudentChipsRow" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto custom-scroll pr-1"></div>
+
+          <!-- 현재 선택 학생의 실시간 생성 문구 미리보기 -->
+          <div class="rounded-xl bg-white/10 border border-white/15 p-3 space-y-1">
+            <div class="flex items-center justify-between text-[11px] text-emerald-200 font-bold">
+              <span>⚡ 선택한 역량·활동 실시간 자동 반영 미리보기 (아래에서 역량·활동을 고르면 이 학생에게 즉시 반영됩니다)</span>
+              <span id="activeStudentCharCount">0자 · 0 Byte</span>
+            </div>
+            <p id="activeStudentLivePreview" class="text-xs text-white leading-relaxed font-medium"></p>
+          </div>
+        </div>
+
         <!-- [행특 페이지 1] 학년 선택 · 기재요령 옵션 및 초등 핵심역량 선택 -->
         <div id="behPage1" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
@@ -658,6 +693,34 @@
             </div>
             <div id="behaviorGradeButtonGroup" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
             <div id="behaviorGradeGuideBanner" class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 font-semibold leading-relaxed"></div>
+          </div>
+
+          <!-- 학급 학생 명단 입력 (명단 등록 시 학생별 역량·활동 개별 선택 및 자동 반영) -->
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <label for="behaviorRosterInput" class="block text-xs sm:text-sm font-extrabold text-emerald-950">
+                  👥 학급 학생 명단 입력 (명단을 넣으면 학생별로 필요한 역량·활동을 선택해 자동 반영할 수 있습니다)
+                </label>
+                <p class="text-[11px] text-slate-600">
+                  엑셀·나이스 명단을 복사해 붙여넣거나 쉼표(,)·줄바꿈으로 이름을 입력한 뒤 <strong>[명단 적용]</strong>을 눌러주세요. (앞에 붙은 번호 <code>1.</code> 등은 자동 정리됩니다)
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btnLoadSampleRoster" type="button" class="h-8 px-3 rounded-lg bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold transition">
+                  ✨ 예시 명단 5명 넣기
+                </button>
+                <button id="btnClearBehaviorRoster" type="button" class="h-8 px-3 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                  명단 비우기
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <textarea id="behaviorRosterInput" rows="2" placeholder="예시: 김민준, 이서연, 박도윤, 최지우, 정하윤 (또는 한 줄에 한 명씩 붙여넣기)" class="flex-1 p-3 rounded-xl border border-emerald-300 bg-white text-xs font-semibold text-slate-800 focus:border-emerald-600 focus:outline-none leading-relaxed"></textarea>
+              <button id="btnApplyBehaviorRoster" type="button" class="sm:w-36 h-12 sm:h-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition shrink-0">
+                ✓ 명단 적용하기
+              </button>
+            </div>
           </div>
 
           <!-- 2단계: 학기 표기 방식 (4열 균등 그리드, 높이 h-12 통일) -->
@@ -705,6 +768,18 @@
           <p class="text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
             『2026 함께 만들어가는 학생중심 학교교육과정』 및 『2022 개정 창의적 체험활동 교육과정』에서 <strong>초등학교 전용 활동 52개 영역</strong>을 엄선했습니다. 원하는 활동을 클릭하여 선택해 주세요.
           </p>
+
+          <!-- 임원·자치 활동 (학급 회장/부회장, 전교 어린이 회장/부회장 + 1학기/2학기 선택) -->
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-700 text-white text-[11px] font-extrabold">자치 임원 활동</span>
+                <span class="text-xs font-extrabold text-emerald-950">학급·전교 임원 역할 및 활동 학기(1학기 · 2학기) 선택</span>
+              </div>
+              <span class="text-[11px] font-semibold text-emerald-800">학기를 누르면 해당 학생의 문구에 자동 반영됩니다</span>
+            </div>
+            <div id="behaviorOfficerRolesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
 
           <!-- 5개 활동 카테고리 탭 (5열 균등 그리드, 높이 h-11 통일) -->
           <div id="behaviorCategoryTabs" class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
@@ -10756,63 +10831,138 @@
     const CORE_COMPETENCIES = [
   {
     id: "comp_self",
-    "label": "🧭 자기관리 역량",
-    "intro": "자신의 감정과 행동을 차분하게 조절하고 규칙적인 기본 생활 습관을 바탕으로"
+    label: "🧭 자기관리 역량",
+    sentences: [
+      "자신의 감정과 행동을 차분하게 조절하며 맡은 일과 생활 규칙을 스스로 지켜 나가는 바른 태도를 지님.",
+      "학습 준비물과 일과를 스스로 챙기며 계획한 일을 끝까지 마무리하려는 성실한 태도가 돋보임."
+    ]
   },
   {
     id: "comp_info",
-    "label": "🔍 지식정보처리 역량",
-    "intro": "주변 현상에 풍부한 호기심을 가지고 필요한 자료를 스스로 탐색·활용하며"
+    label: "🔍 지식정보처리 역량",
+    sentences: [
+      "궁금한 주제가 생기면 다양한 자료를 스스로 찾아 비교하고 핵심 내용을 차분하게 정리하는 힘을 지님.",
+      "필요한 정보를 목적에 맞게 선별하여 활용하고, 알게 된 사실을 친구들과 알기 쉽게 나누는 태도가 바름."
+    ]
   },
   {
     id: "comp_creative",
-    "label": "✨ 창의적 사고 역량",
-    "intro": "유연하고 독창적인 발상으로 학급 활동과 문제 해결 과정에 활기를 불어넣으며"
+    label: "✨ 창의적 사고 역량",
+    sentences: [
+      "익숙한 방법에 머무르지 않고 새로운 관점에서 문제를 바라보며 유연하게 해결 방안을 찾아가는 모습이 돋보임.",
+      "활동 과정에서 다양한 아이디어를 떠올려 적용해 보고, 친구의 생각과 연결해 더 나은 대안을 만들어 감."
+    ]
   },
   {
     id: "comp_aesthetic",
-    "label": "🎵 심미적 감성 역량",
-    "intro": "따뜻한 감수성과 풍부한 공감 능력으로 주변의 아름다움과 타인의 마음을 깊이 이해하며"
+    label: "🎵 심미적 감성 역량",
+    sentences: [
+      "주변의 작은 변화와 친구의 마음을 세심하게 살피며 따뜻한 시선으로 공감하는 섬세한 품성을 지님.",
+      "자신의 생각과 느낌을 진솔하게 표현하고, 타인의 입장을 먼저 헤아리며 배려하는 태도가 몸에 배어 있음."
+    ]
   },
   {
     id: "comp_comm",
-    "label": "💬 협력적 소통 역량",
-    "intro": "상대방의 이야기에 귀 기울이고 바르고 고운 말로 자신의 생각을 조리 있게 전달하며"
+    label: "💬 협력적 소통 역량",
+    sentences: [
+      "학급 자치 활동과 모둠 협력 과정에서 구성원의 다양한 의견을 경청하고, 소외되는 친구 없이 모두가 참여할 수 있도록 배려하는 따뜻한 품성을 지님.",
+      "의견 차이가 발생할 때도 감정적으로 대응하기보다 서로의 입장을 조율하며 합리적인 해결책을 찾아감."
+    ]
   },
   {
     id: "comp_community",
-    "label": "🌍 공동체 역량",
-    "intro": "학급과 학교 공동체의 약속을 소중히 여기고 나눔과 배려를 솔선수범하여"
+    label: "🌍 공동체 역량",
+    sentences: [
+      "학교 공동체의 규칙을 솔선수범하여 지키고 친구들을 세심하게 챙기며 건강한 학급 문화를 만드는 데 기여함.",
+      "학급과 학교의 크고 작은 일에 관심을 갖고 필요한 역할을 기꺼이 맡아 실천하는 책임감이 뛰어남."
+    ]
   },
   {
     id: "goal_basic",
-    "label": "📖 기초습관·바른인성(초등목표)",
-    "intro": "기본 생활 습관이 바르게 형성되어 있고 예의 바른 언행과 정직한 태도로"
+    label: "📖 기초습관·바른인성",
+    sentences: [
+      "예의 바른 언행과 정직한 태도로 친구와 선생님께 신뢰를 주며 기본 생활 습관이 안정적으로 형성되어 있음.",
+      "약속을 소중히 여기고 주변을 스스로 정리 정돈하며 바른 생활 태도를 꾸준히 실천함."
+    ]
   },
   {
     id: "goal_body",
-    "label": "🏃 심신건강·조화발달(초등목표)",
-    "intro": "몸과 마음을 건강하고 조화롭게 가꾸며 매사 밝고 활기찬 에너지로"
+    label: "🏃 심신건강·조화발달",
+    sentences: [
+      "밝고 활기찬 에너지로 신체 활동과 학급 생활에 즐겁게 참여하며 몸과 마음을 건강하게 가꾸어 감.",
+      "어려운 상황에서도 긍정적인 마음으로 감정을 잘 다스리며 친구들과 원만하게 어울림."
+    ]
   },
   {
     id: "comp_eco",
-    "label": "🌱 생태전환·지속가능 역량",
-    "intro": "생명과 자연환경을 아끼는 생태 감수성을 지니고 일상 속 친환경 습관을 실천하며"
+    label: "🌱 생태전환·지속가능",
+    sentences: [
+      "자연과 생명을 아끼는 마음을 지니고 일상 속에서 자원 절약과 분리배출 등 환경 보호를 꾸준히 실천함.",
+      "기후와 환경 문제에 관심을 갖고 학급과 가정에서 실천할 수 있는 작은 습관들을 성실히 이어 감."
+    ]
   },
   {
     id: "comp_digital",
-    "label": "💻 디지털·AI 윤리 소양",
-    "intro": "온·오프라인 공간에서 올바른 디지털 시민 의식과 정보 윤리를 준수하며"
+    label: "💻 디지털·AI 소양",
+    sentences: [
+      "디지털 기기와 학습 도구를 목적에 맞게 바르게 활용하며 온라인 소통 예절과 저작권을 성실히 지킴.",
+      "다양한 매체 자료의 내용을 비판적으로 살펴보고 올바른 디지털 시민으로서 책임감 있게 행동함."
+    ]
   },
   {
-    id: "comp_democratic",
-    "label": "⚖️ 민주시민·자치 역량",
-    "intro": "학급 구성원으로서 권리와 책임을 조화롭게 인식하고 민주적 의사 결정에 참여하며"
+    id: "comp_career",
+    label: "🚀 진로·자기주도성",
+    sentences: [
+      "자신의 흥미와 강점을 스스로 탐색하며 관심 있는 분야에 꾸준히 도전하는 주도적인 태도를 지님.",
+      "스스로 목표를 세우고 점검하며 한 걸음씩 성장하려는 진지한 자세가 돋보임."
+    ]
   },
   {
-    id: "comp_resilience",
-    "label": "💪 긍정적 회복탄력성",
-    "intro": "낯설거나 어려운 과제 앞에서도 긍정적인 마음가짐으로 도전하고 극복해 나가며"
+    id: "comp_empathy",
+    label: "💛 공감·갈등조율",
+    sentences: [
+      "친구의 이야기에 진심으로 귀 기울이고, 다툼이나 의견 충돌이 생겼을 때도 차분하게 마음을 헤아려 중재하는 성숙함을 보임.",
+      "서로 다른 생각을 존중하며 양보와 타협으로 갈등을 평화롭게 풀어 가는 태도가 훌륭함."
+    ]
+  }
+];
+
+const OFFICER_ROLES_META = [
+  {
+    id: "class_pres",
+    label: "학급 회장",
+    icon: "🎖️",
+    templates: [
+      "{sem} 학급 회장으로 활동하며 학급 자치 회의에서 구성원의 다양한 의견을 경청하고, 소외되는 친구 없이 모두가 참여할 수 있도록 배려하는 따뜻한 품성을 지님.",
+      "{sem} 학급 회장을 맡아 학급의 크고 작은 일을 책임감 있게 이끌었으며, 의견 차이가 생길 때도 서로의 입장을 조율하며 합리적인 해결책을 찾아감."
+    ]
+  },
+  {
+    id: "class_vp",
+    label: "학급 부회장",
+    icon: "🏅",
+    templates: [
+      "{sem} 학급 부회장으로서 회장과 긴밀히 협력해 학급 자치 활동을 성실히 지원하고, 친구들을 세심하게 챙기며 건강한 학급 문화를 만드는 데 기여함.",
+      "{sem} 학급 부회장으로 활동하며 학급 회의 진행과 공동체 규칙 실천에 솔선수범하고, 어려움을 겪는 친구에게 먼저 다가가 도움을 주는 따뜻한 태도를 보임."
+    ]
+  },
+  {
+    id: "school_pres",
+    label: "전교 어린이 회장",
+    icon: "👑",
+    templates: [
+      "{sem} 전교 어린이 회장으로 활동하며 전교 어린이 회의를 주도적으로 이끌고, 학생들의 다양한 의견을 수렴하여 학교 공동체의 발전을 위해 성실히 실천함.",
+      "{sem} 전교 어린이 회장을 맡아 학교 행사와 자치 캠페인에 솔선수범하였으며, 배려와 책임감을 바탕으로 신뢰받는 리더십을 발휘함."
+    ]
+  },
+  {
+    id: "school_vp",
+    label: "전교 어린이 부회장",
+    icon: "🌟",
+    templates: [
+      "{sem} 전교 어린이 부회장으로서 전교 자치 회의와 학교 캠페인 활동을 성실히 준비하고, 구성원 간의 의견을 조율하며 건강한 학교 문화를 만드는 데 기여함.",
+      "{sem} 전교 어린이 부회장으로 활동하며 맡은 역할을 책임감 있게 수행하고, 학년과 학급을 잇는 소통 창구로서 모범적인 태도를 보임."
+    ]
   }
 ];
 
@@ -11403,64 +11553,41 @@
 
     const GROWTH_POTENTIAL_ENDINGS = {
   "general": [
-    "바른 인성과 성실한 학교생활 태도를 두루 갖추고 있어 앞으로의 전인적 성장이 더욱 기대됨.",
-    "긍정적인 학습 에너지를 바탕으로 교우들과 조화롭게 어울리며 한층 더 크게 발전할 잠재력이 풍부함.",
-    "스스로 배우고 실천하는 자기 주도적 역량이 탄탄하게 자리 잡고 있어 지속적인 성장이 기대됨.",
-    "매사 성실하고 책임감 있는 모습으로 학급의 귀감이 되며 앞으로도 멋진 성장이 기대됨.",
-    "지적 호기심과 따뜻한 인성을 겸비하고 있어 상급 학년으로 진급한 뒤에도 눈부신 발전이 기대됨.",
-    "학교생활 전반에 걸쳐 고른 성취와 밝은 태도를 보여주며 무한한 발전 가능성을 지님."
+    "학교 공동체의 규칙을 솔선수범하여 지키고 친구들을 세심하게 챙기며 건강한 학급 문화를 만드는 데 기여함.",
+    "맡은 일에 책임을 다하고 주변을 배려하는 바른 태도로 학급 친구들에게 좋은 본보기가 됨.",
+    "꾸준하고 성실한 자세로 생활하며 학급의 크고 작은 활동에 긍정적인 힘을 보탬."
   ],
   "shy": [
-    "다소 조용하고 신중한 성품이나 모둠 활동과 발표 경험을 꾸준히 쌓으며 자신의 생각을 표현하는 자신감이 눈에 띄게 자라고 있음.",
-    "내성적인 편이지만 경청하는 태도가 매우 훌륭하며, 소집단 활동에서 점차 적극적으로 의견을 나누는 긍정적인 변화를 보임.",
-    "차분한 관찰력과 깊은 사고력을 지니고 있으며, 선생님의 격려 속에 발표 목소리와 표현력이 날로 당당해지고 있어 앞으로의 성장이 기대됨.",
-    "수줍음이 있는 편이나 맡은 역할은 묵묵히 완수하며, 친한 친구들과의 소통을 시작으로 점차 활동 반경을 넓혀 가고 있음.",
-    "발표 상황에서 신중하게 생각을 정리한 뒤 조리 있게 말하는 강점이 있으며, 점차 자발적인 손들기 횟수가 늘어나는 의미 있는 성장을 보임."
+    "조용하고 차분한 성격이나 모둠 활동에서 자신의 생각을 조금씩 표현하며 자신감을 키워 가고 있음.",
+    "처음에는 발표를 망설이기도 했으나 친구들의 격려 속에 점차 적극적으로 참여하는 변화가 보임."
   ],
   "hasty": [
-    "매사 의욕이 넘쳐 간혹 서두르는 경향이 있었으나, 한 번 더 확인하고 점검하는 습관을 기르며 과제의 완성도가 크게 높아지고 있음.",
-    "활동에 대한 열정이 크고 반응이 빠르며, 차분하게 순서를 지켜 해결하는 연습을 통해 더욱 안정적이고 깊이 있는 성장을 이루고 있음.",
-    "호기심과 추진력이 뛰어나며, 친구들의 속도에 맞추어 호흡을 조절하는 법을 배우면서 훌륭한 리더십으로 발전하고 있음.",
-    "과제를 빠르게 해결하려는 적극성을 지니고 있으며, 풀이 과정과 마무리 정리를 꼼꼼히 살피는 습관이 더해져 실수가 크게 줄어듦.",
-    "넘치는 에너지를 학급 봉사와 체육·탐구 활동에 긍정적으로 발산하며 자기 조절력을 함께 키워 나가고 있음."
+    "활동에 대한 의욕이 높아 서두르는 면이 있었으나, 스스로 다시 확인하며 차분히 마무리하는 습관이 자리 잡아가고 있음.",
+    "활발하고 추진력이 좋으며, 일을 시작하기 전에 순서를 한 번 더 살피는 신중함을 길러 가고 있음."
   ],
   "emotion": [
-    "자신의 감정에 솔직하고 표현이 풍부하며, 상대방의 입장을 먼저 헤아리고 차분하게 대화하는 방법을 익히며 한층 성숙해지고 있음.",
-    "감수성이 풍부한 학생으로, 자신의 마음을 말로 조리 있게 설명하는 연습을 통해 교우 관계가 더욱 원만하고 깊어지는 성장을 보임.",
-    "승부욕과 열정이 강한 편이나 결과보다 친구들과 함께하는 과정을 소중히 여기는 태도를 기르며 바람직한 방향으로 성장 중임.",
-    "속상한 상황에서 심호흡과 생각 멈추기를 통해 감정을 다스리는 방법을 꾸준히 실천하며 정서적 안정감이 크게 향상됨.",
-    "풍부한 공감 능력을 바탕으로 친구의 기쁨과 슬픔에 함께하며 정서적으로 더욱 단단하고 따뜻하게 성장하고 있음."
+    "자신의 감정을 솔직하게 드러내는 편이나, 상대방의 입장을 먼저 헤아리고 차분하게 대화하려는 태도가 눈에 띄게 자람.",
+    "의견 차이가 있을 때도 한 걸음 물러서서 친구의 이야기를 끝까지 들으려 노력하며 성숙한 모습을 보임."
   ],
   "focus": [
-    "관심 있는 분야에 대한 몰입도가 매우 높으며, 다양한 교과 활동에서도 집중 시간을 점차 늘려 가며 고른 성취를 이루어 가고 있음.",
-    "자신이 세운 작은 목표를 하나씩 달성하는 성공 경험을 통해 과제 집착력과 학습 지구력이 꾸준히 향상되고 있어 앞으로가 더욱 기대됨.",
-    "체험 및 조작 활동에서 뛰어난 집중력을 발휘하며, 차분히 앉아 생각하고 기록하는 습관도 함께 자라나고 있음.",
-    "선생님과 눈을 맞추고 핵심 내용을 메모하는 습관을 실천하면서 수업 집중도와 이해도가 날로 높아지는 긍정적인 변화를 보임.",
-    "주변 자극에 흔들리지 않고 주어진 과제를 끝까지 마무리하려는 인내심이 눈에 띄게 길러지며 학업 성취감도 함께 커지고 있음."
+    "관심 있는 활동에 깊이 몰입하며, 정해진 시간 안에 끝까지 과제를 완수하는 끈기를 꾸준히 길러 가고 있음.",
+    "스스로 학습 계획을 세우고 집중력을 유지하며 차근차근 과제를 해결하는 힘이 자라고 있음."
   ],
   "leadership": [
-    "솔선수범하는 태도와 포용력 있는 소통 능력을 갖추고 있어 앞으로 공동체를 이끄는 따뜻한 리더로 성장할 가능성이 매우 높음.",
-    "모둠의 목표를 향해 친구들의 의견을 조율하고 격려하는 민주적 리더십이 돋보여 향후 더 큰 활약이 기대됨.",
-    "책임감이 강하고 학급의 궂은일에도 먼저 앞장서는 믿음직한 모습으로 급우들의 두터운 신뢰를 받으며 성장하고 있음.",
-    "자신의 역량을 학급 전체를 위해 나눌 줄 아는 성숙한 공동체 의식을 지녀 미래 인재로서의 성장이 기대됨."
+    "솔선수범하는 태도와 따뜻한 배려심을 바탕으로 모둠과 학급을 조화롭게 이끄는 힘이 돋보임.",
+    "의견이 다를 때도 구성원의 입장을 차분히 조율하며 함께 어울리는 학급 분위기를 만드는 데 기여함."
   ],
   "peer_rel": [
-    "친구의 이야기에 진심으로 귀 기울이고 따뜻한 말을 건네는 소통 역량을 바탕으로 교우 관계의 폭을 더욱 넓혀 가고 있음.",
-    "갈등 상황에서도 양보와 타협을 실천하며 친구들과 화목하게 어울리는 사회성이 날로 성숙해지고 있음.",
-    "누구에게나 편견 없이 다가가는 열린 마음씨를 지녀 학급의 화합을 이끄는 소중한 구성원으로 성장하고 있음.",
-    "모둠 활동과 협동 놀이를 통해 친구와 함께 배우고 성장하는 즐거움을 체득하며 대인 관계 역량이 크게 신장됨."
+    "친구의 말에 진심으로 귀 기울이고 양보를 실천하며 교우 관계의 폭을 자연스럽게 넓혀 가고 있음.",
+    "먼저 다가가 다정하게 인사를 건네고 친구의 어려움을 살피며 원만한 또래 관계를 맺어 감."
   ],
   "reading_habit": [
-    "꾸준한 독서 습관과 깊이 있는 사고력을 바탕으로 어휘력과 문해력이 나날이 풍부해지고 있어 앞으로의 학업 성장이 기대됨.",
-    "책을 통해 얻은 간접 경험을 자신의 삶과 연결하여 성찰하는 힘이 뛰어나 인문학적 소양이 깊어지고 있음.",
-    "다양한 주제의 글을 읽고 자신의 생각을 글과 말로 표현하는 능력이 탄탄하게 자라나고 있음.",
-    "독서에 대한 높은 흥미와 탐구심을 바탕으로 스스로 지식을 확장해 나가는 자기 주도적 학습자로 성장 중임."
+    "틈틈이 책을 가까이하고 생각을 정리하는 습관이 잘 잡혀 있어 어휘력과 사고력이 꾸준히 자라고 있음.",
+    "독서를 통해 얻은 생각을 친구들과 나누며 자신의 시야를 차분하게 넓혀 가고 있음."
   ],
   "creative_challenge": [
-    "새로운 과제에 두려움 없이 도전하는 탐구 정신과 유연한 사고력을 지녀 창의 융합적 인재로 성장할 잠재력이 큼.",
-    "남들과 다른 참신한 시각으로 문제를 바라보고 해결책을 제시하는 창의성이 돋보여 앞으로의 발전이 더욱 기대됨.",
-    "다양한 예술·과학·메이커 활동에서 풍부한 상상력과 실행력을 발휘하며 자신의 재능을 활짝 꽃피우고 있음.",
-    "실패를 배움의 과정으로 받아들이고 끊임없이 탐구하는 도전 정신이 훌륭하여 미래 성장이 크게 기대됨."
+    "새로운 활동에도 주저하지 않고 스스로 방법을 찾아 도전하며 배움의 즐거움을 넓혀 가고 있음.",
+    "시행착오를 두려워하지 않고 다양한 아이디어를 시도해 보는 태도가 긍정적임."
   ],
   "none": [
     ""
@@ -11526,8 +11653,11 @@
       // 탭 2: 행동특성 및 종합의견 상태
       behaviorGrade: 6,
       behaviorSemesterMode: "none",
+      behaviorStudents: [],        // [{ id, name, competencies: [], activityIds: [], customActivities: [], growthPotential: "general", text: "" }]
+      activeBehaviorStudentIdx: 0,
       selectedCompetencies: ["comp_self", "comp_community"],
       activeBehaviorCategory: "autonomy",
+      selectedOfficerRoles: {},    // { class_pres: '1학기' | '2학기' | '1·2학기', class_vp: '', school_pres: '', school_vp: '' }
       selectedActivityIds: ["act_basic_habit", "act_relation_comm", "act_child_play", "act_sel_eroul"],
       customActivities: [],
       growthPotentialType: "general",
@@ -11582,7 +11712,7 @@
 
     function saveStateToCache() {
       try {
-        localStorage.setItem("elem_student_record_2026_v10", JSON.stringify(state));
+        localStorage.setItem("elem_student_record_2026_v12", JSON.stringify(state));
         const badge = document.getElementById("cacheStatusBadge");
         if (badge) {
           badge.textContent = "💾 자동저장됨";
@@ -11594,7 +11724,7 @@
 
     function loadStateFromCache() {
       try {
-        const raw = localStorage.getItem("elem_student_record_2026_v10");
+        const raw = localStorage.getItem("elem_student_record_2026_v12");
         if (raw) {
           const parsed = JSON.parse(raw);
           state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -12077,11 +12207,21 @@
       const g = parseInt(grade, 10) || 6;
       const meta = BEHAVIOR_GRADE_META[g] || BEHAVIOR_GRADE_META[6];
       state.behaviorGrade = g;
-      state.selectedActivityIds = [...meta.recommendedIds];
-      generateBehaviorRecords();
-      renderAll();
-      if (showToastMsg) {
-        showToast(`${g}학년 발달 단계에 맞는 추천 행동특성 활동 ${meta.recommendedIds.length}개가 자동 적용되었습니다!`, "success");
+      const activeStu = getActiveBehaviorStudent();
+      if (activeStu) {
+        activeStu.activityIds = [...meta.recommendedIds];
+        generateBehaviorRecords(false);
+        renderAll();
+        if (showToastMsg) {
+          showToast(`${activeStu.name} 학생에게 ${g}학년 추천 활동 ${meta.recommendedIds.length}개가 자동 적용되었습니다!`, "success");
+        }
+      } else {
+        state.selectedActivityIds = [...meta.recommendedIds];
+        generateBehaviorRecords(true);
+        renderAll();
+        if (showToastMsg) {
+          showToast(`${g}학년 발달 단계에 맞는 추천 행동특성 활동 ${meta.recommendedIds.length}개가 자동 적용되었습니다!`, "success");
+        }
       }
     }
 
@@ -12095,63 +12235,199 @@
       return map;
     }
 
-    function buildSingleBehaviorSentence(studentIdx, seedOffset) {
+    function hasBehaviorRoster() {
+      return Array.isArray(state.behaviorStudents) && state.behaviorStudents.length > 0;
+    }
+
+    function getActiveBehaviorStudent() {
+      if (!hasBehaviorRoster()) return null;
+      const idx = Math.max(0, Math.min(state.behaviorStudents.length - 1, state.activeBehaviorStudentIdx || 0));
+      state.activeBehaviorStudentIdx = idx;
+      return state.behaviorStudents[idx];
+    }
+
+    function parseAndApplyBehaviorRoster(rawText) {
+      const cleanedNames = String(rawText || "")
+        .split(/[\r\n,\t]+/)
+        .map(s => s.replace(/^\s*\d+\s*[\.\)\-:]?\s*/, "").trim())
+        .filter(s => s.length > 0);
+
+      if (cleanedNames.length === 0) {
+        showToast("입력된 학생 이름이 없습니다. 이름을 쉼표나 줄바꿈으로 구분해 입력해 주세요.", "warn");
+        return;
+      }
+
+      const g = state.behaviorGrade || 6;
+      const gMeta = BEHAVIOR_GRADE_META[g] || BEHAVIOR_GRADE_META[6];
+      const existingByName = {};
+      (state.behaviorStudents || []).forEach(stu => {
+        existingByName[stu.name] = stu;
+      });
+
+      state.behaviorStudents = cleanedNames.map((name, idx) => {
+        if (existingByName[name]) {
+          return existingByName[name];
+        }
+        // 새로 추가된 학생에게 학년 기본 역량·활동 초기값 세팅 (이후 학생별로 자유롭게 변경 가능)
+        return {
+          id: `stu_${idx + 1}_${Date.now()}`,
+          name,
+          officerRoles: {},
+          competencies: [...(state.selectedCompetencies.length > 0 ? state.selectedCompetencies : ["comp_comm", "comp_community"])],
+          activityIds: [...(state.selectedActivityIds.length > 0 ? state.selectedActivityIds : gMeta.recommendedIds.slice(0, 3))],
+          customActivities: [],
+          growthPotential: state.growthPotentialType || "general",
+          text: ""
+        };
+      });
+
+      state.activeBehaviorStudentIdx = 0;
+      state.behaviorCount = state.behaviorStudents.length;
+      generateBehaviorRecords(true);
+      renderAll();
+      showToast(`총 ${state.behaviorStudents.length}명의 명단이 적용되었습니다! 상단에서 학생 이름을 눌러 역량과 활동을 선택해 보세요.`, "success");
+    }
+
+    function buildBehaviorSentenceFromProfile(profile, studentIdx, seedOffset) {
       const seed = studentIdx + seedOffset + state.behaviorVariationSeed;
       const actMap = getAllBehaviorActivityMap();
 
-      const pickedComps = CORE_COMPETENCIES.filter(c => state.selectedCompetencies.includes(c.id));
-      let compIntro = "";
+      const officerRoles = profile.officerRoles || {};
+      const compIds = profile.competencies || [];
+      const actIds = profile.activityIds || [];
+      const customActs = profile.customActivities || [];
+      const growthType = profile.growthPotential || "general";
+
+      const parts = [];
+
+      // 1) 임원·자치 역할 (학급 회장/부회장, 전교 어린이 회장/부회장 + 1학기/2학기/1·2학기)
+      OFFICER_ROLES_META.forEach((role, rIdx) => {
+        const semVal = officerRoles[role.id];
+        if (semVal) {
+          const tpl = role.templates[(seed + rIdx) % role.templates.length];
+          parts.push(tpl.replace("{sem}", semVal));
+        }
+      });
+
+      // 2) 초등 핵심역량 문장 (자연스러운 교사 관찰 기록체 — 최대 2개 핵심역량 문장 반영)
+      const pickedComps = CORE_COMPETENCIES.filter(c => compIds.includes(c.id));
       if (pickedComps.length > 0) {
-        const comp = pickedComps[seed % pickedComps.length];
-        compIntro = `${comp.intro} 학교 교육 활동 전반에 밝고 긍정적인 자세로 참여함. `;
+        const maxCompSent = parts.length > 0 ? 1 : Math.min(2, pickedComps.length);
+        for (let i = 0; i < maxCompSent; i++) {
+          const comp = pickedComps[(seed + i) % pickedComps.length];
+          const sPool = comp.sentences || [];
+          if (sPool.length > 0) {
+            const isOverlap = (cand) => {
+              const tail = cand.slice(-18);
+              const mid = cand.slice(Math.floor(cand.length / 3), Math.floor(cand.length / 3) + 14);
+              return parts.some(p => p.includes(cand.slice(0, 14)) || p.includes(tail) || (mid.length >= 10 && p.includes(mid)));
+            };
+            let chosen = sPool[(seed + i) % sPool.length];
+            if (isOverlap(chosen) && sPool.length > 1) {
+              chosen = sPool[(seed + i + 1) % sPool.length];
+            }
+            if (!isOverlap(chosen)) {
+              parts.push(chosen);
+            }
+          }
+        }
       }
 
-      const pickedActs = state.selectedActivityIds
-        .map(id => actMap[id])
-        .filter(Boolean);
-
-      const actSentences = [];
+      // 3) 선택한 초등 교육과정 활동 및 직접 추가 활동 반영
+      const pickedActs = actIds.map(id => actMap[id]).filter(Boolean);
       if (pickedActs.length > 0) {
         const rotatedActs = pickedActs.map((_, idx) => pickedActs[(idx + studentIdx) % pickedActs.length]);
         rotatedActs.forEach((act, idx) => {
           const pool = act.sentences || [];
           if (pool.length > 0) {
-            actSentences.push(pool[(seed + idx) % pool.length]);
+            parts.push(pool[(seed + idx) % pool.length]);
           }
         });
       }
 
-      state.customActivities.forEach(customTxt => {
+      customActs.forEach(customTxt => {
         if (customTxt && customTxt.trim()) {
-          actSentences.push(normalizeRecordSentence(customTxt));
+          parts.push(normalizeRecordSentence(customTxt));
         }
       });
 
-      const growthPool = GROWTH_POTENTIAL_ENDINGS[state.growthPotentialType] || GROWTH_POTENTIAL_ENDINGS.general;
+      // 4) 마무리 공동체 기여·변화와 발전 가능성 문장
+      const growthPool = GROWTH_POTENTIAL_ENDINGS[growthType] || GROWTH_POTENTIAL_ENDINGS.general;
       const growthEnding = growthPool[seed % growthPool.length] || "";
+      const isGrowthOverlap = (cand) => {
+        const tail = cand.slice(-16);
+        return parts.some(p => p.includes(cand.slice(0, 14)) || p.includes(tail));
+      };
+      if (growthEnding) {
+        let finalGrowth = growthEnding;
+        if (isGrowthOverlap(finalGrowth) && growthPool.length > 1) {
+          finalGrowth = growthPool[(seed + 1) % growthPool.length];
+        }
+        if (!isGrowthOverlap(finalGrowth)) {
+          parts.push(finalGrowth);
+        }
+      }
 
       let bodyText = "";
       if (state.behaviorSemesterMode === "sem1") {
-        bodyText = `(1학기) ${compIntro}${actSentences.join(" ")} ${growthEnding}`.trim();
+        bodyText = `(1학기) ${parts.join(" ")}`.trim();
       } else if (state.behaviorSemesterMode === "sem2") {
-        bodyText = `(2학기) ${compIntro}${actSentences.join(" ")} ${growthEnding}`.trim();
+        bodyText = `(2학기) ${parts.join(" ")}`.trim();
       } else if (state.behaviorSemesterMode === "both") {
-        const half = Math.max(1, Math.ceil(actSentences.length / 2));
-        const firstHalf = actSentences.slice(0, half).join(" ");
-        const secondHalf = actSentences.slice(half).join(" ") || "2학기에도 교우들과 협력하며 학급 활동에 성실히 참여함.";
-        bodyText = `(1학기) ${compIntro}${firstHalf} (2학기) ${secondHalf} ${growthEnding}`.trim();
+        const half = Math.max(1, Math.ceil(parts.length / 2));
+        const firstHalf = parts.slice(0, half).join(" ");
+        const secondHalf = parts.slice(half).join(" ") || "2학기에도 친구들과 협력하며 학급 규칙을 성실히 실천함.";
+        bodyText = `(1학기) ${firstHalf} (2학기) ${secondHalf}`.trim();
       } else {
-        bodyText = `${compIntro}${actSentences.join(" ")} ${growthEnding}`.trim();
+        bodyText = parts.join(" ").trim();
       }
 
       if (!bodyText) {
-        bodyText = "학교 교육 활동 전반에 성실하고 바른 태도로 참여하며 교우들과 원만하게 소통하고 꾸준히 성장하는 모습을 보임.";
+        bodyText = "학급 자치 활동과 모둠 협력 과정에서 친구들의 다양한 의견을 경청하고, 학교 공동체의 규칙을 솔선수범하여 지키며 건강한 학급 문화를 만드는 데 기여함.";
       }
 
       return normalizeRecordSentence(bodyText);
     }
 
-    function generateBehaviorRecords() {
+    function buildSingleBehaviorSentence(studentIdx, seedOffset) {
+      if (hasBehaviorRoster() && state.behaviorStudents[studentIdx]) {
+        return buildBehaviorSentenceFromProfile(state.behaviorStudents[studentIdx], studentIdx, seedOffset);
+      }
+      return buildBehaviorSentenceFromProfile({
+        officerRoles: state.selectedOfficerRoles || {},
+        competencies: state.selectedCompetencies,
+        activityIds: state.selectedActivityIds,
+        customActivities: state.customActivities,
+        growthPotential: state.growthPotentialType
+      }, studentIdx, seedOffset);
+    }
+
+    // forceAll = true이면 전 학생 재생성, false이면 현재 선택된 학생만 재생성(다른 학생의 수동 편집 보존)
+    function generateBehaviorRecords(forceAll = true) {
+      if (hasBehaviorRoster()) {
+        const activeIdx = state.activeBehaviorStudentIdx || 0;
+        const newRecords = state.behaviorStudents.map((stu, i) => {
+          const shouldRegen = forceAll || !stu.text || i === activeIdx;
+          const text = shouldRegen ? buildBehaviorSentenceFromProfile(stu, i, i * 2) : stu.text;
+          stu.text = text;
+          const actCount = (stu.activityIds ? stu.activityIds.length : 0) + (stu.customActivities ? stu.customActivities.length : 0);
+          const compCount = stu.competencies ? stu.competencies.length : 0;
+          return {
+            id: stu.id || `beh_rec_${i + 1}`,
+            index: i + 1,
+            studentName: stu.name,
+            compCount,
+            actCount,
+            label: `${i + 1}번 ${stu.name} (${state.behaviorGrade || 6}학년 행동특성 및 종합의견)`,
+            text
+          };
+        });
+        state.behaviorCount = newRecords.length;
+        state.behaviorRecords = newRecords;
+        saveStateToCache();
+        return;
+      }
+
       const count = Math.max(1, Math.min(10, parseInt(state.behaviorCount, 10) || 3));
       state.behaviorCount = count;
       const newRecords = [];
@@ -12159,6 +12435,9 @@
         newRecords.push({
           id: `beh_rec_${i + 1}`,
           index: i + 1,
+          studentName: "",
+          compCount: state.selectedCompetencies.length,
+          actCount: state.selectedActivityIds.length + state.customActivities.length,
           label: `학생 ${i + 1} (${state.behaviorGrade || 6}학년 행동특성 및 종합의견)`,
           text: buildSingleBehaviorSentence(i, i * 2)
         });
@@ -12639,9 +12918,63 @@
     function renderBehaviorControls() {
       const bGrade = state.behaviorGrade || 6;
       const semLabels = { none: "연간 종합", sem1: "(1학기) 표기", sem2: "(2학기) 표기", both: "(1·2학기) 병기" };
+      const activeStu = getActiveBehaviorStudent();
+      const inRosterMode = !!activeStu;
+
       const sumBadge = document.getElementById("behaviorSelectedSummaryBadge");
       if (sumBadge) {
-        sumBadge.textContent = `${bGrade}학년 · ${semLabels[state.behaviorSemesterMode] || "연간 종합"}`;
+        sumBadge.textContent = inRosterMode
+          ? `${bGrade}학년 · 명단 ${state.behaviorStudents.length}명 (${activeStu.name} 편집 중)`
+          : `${bGrade}학년 · ${semLabels[state.behaviorSemesterMode] || "연간 종합"}`;
+      }
+
+      // 상단 학생별 맞춤 선택 바 렌더링 (명단 등록 시 표시)
+      const stuBar = document.getElementById("behaviorActiveStudentBar");
+      if (stuBar) {
+        if (inRosterMode) {
+          stuBar.classList.remove("hidden");
+          const activeIdx = state.activeBehaviorStudentIdx || 0;
+          const roleCnt = Object.values(activeStu.officerRoles || {}).filter(Boolean).length;
+          const actCnt = (activeStu.activityIds || []).length + (activeStu.customActivities || []).length + roleCnt;
+          const compCnt = (activeStu.competencies || []).length;
+          document.getElementById("activeStudentHeading").textContent =
+            `현재 선택 학생: ${activeIdx + 1}번 ${activeStu.name}`;
+          document.getElementById("activeStudentStatsBadge").textContent =
+            `역량 ${compCnt}개 · 활동 ${actCnt}개 선택됨`;
+
+          const liveText = activeStu.text || buildBehaviorSentenceFromProfile(activeStu, activeIdx, activeIdx * 2);
+          document.getElementById("activeStudentLivePreview").textContent = liveText;
+          document.getElementById("activeStudentCharCount").textContent =
+            `${liveText.length}자 · ${calcNeisBytes(liveText)} Byte`;
+
+          const chipsRow = document.getElementById("behaviorStudentChipsRow");
+          chipsRow.innerHTML = "";
+          state.behaviorStudents.forEach((stu, idx) => {
+            const isCur = idx === activeIdx;
+            const cCnt = (stu.competencies || []).length;
+            const aCnt = (stu.activityIds || []).length + (stu.customActivities || []).length;
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = isCur
+              ? "px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-extrabold border-2 border-white shadow-xs inline-flex items-center gap-1.5 transition"
+              : "px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 text-xs font-bold border border-white/15 inline-flex items-center gap-1.5 transition";
+            chip.innerHTML = `<span>${idx + 1}. ${stu.name}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-black/20">${cCnt}·${aCnt}</span>`;
+            chip.addEventListener("click", () => {
+              state.activeBehaviorStudentIdx = idx;
+              saveStateToCache();
+              renderAll();
+            });
+            chipsRow.appendChild(chip);
+          });
+        } else {
+          stuBar.classList.add("hidden");
+        }
+      }
+
+      // 명단 입력창 동기화 (포커스 중이 아닐 때)
+      const rosterInp = document.getElementById("behaviorRosterInput");
+      if (rosterInp && document.activeElement !== rosterInp && inRosterMode && !rosterInp.value.trim()) {
+        rosterInp.value = state.behaviorStudents.map(s => s.name).join(", ");
       }
 
       // 1단계: 학년 선택 버튼 (1~6학년 6열 균등 그리드)
@@ -12658,20 +12991,23 @@
           btn.textContent = `${g}학년`;
           btn.addEventListener("click", () => {
             state.behaviorGrade = g;
-            // 타 학년 전용 활동(초1 입학적응 vs 초6 상급학교 진학)이 선택되어 있으면 해당 학년 맞춤 활동으로 자동 교체
-            if (g !== 1 && state.selectedActivityIds.includes("act_grade1_adapt")) {
-              state.selectedActivityIds = state.selectedActivityIds.filter(x => x !== "act_grade1_adapt");
-              if (g === 6 && !state.selectedActivityIds.includes("act_grade6_transition")) {
-                state.selectedActivityIds.unshift("act_grade6_transition");
+            const adjustList = (arr) => {
+              let out = [...arr];
+              if (g !== 1 && out.includes("act_grade1_adapt")) {
+                out = out.filter(x => x !== "act_grade1_adapt");
+                if (g === 6 && !out.includes("act_grade6_transition")) out.unshift("act_grade6_transition");
               }
-            }
-            if (g !== 6 && state.selectedActivityIds.includes("act_grade6_transition")) {
-              state.selectedActivityIds = state.selectedActivityIds.filter(x => x !== "act_grade6_transition");
-              if (g === 1 && !state.selectedActivityIds.includes("act_grade1_adapt")) {
-                state.selectedActivityIds.unshift("act_grade1_adapt");
+              if (g !== 6 && out.includes("act_grade6_transition")) {
+                out = out.filter(x => x !== "act_grade6_transition");
+                if (g === 1 && !out.includes("act_grade1_adapt")) out.unshift("act_grade1_adapt");
               }
+              return out;
+            };
+            state.selectedActivityIds = adjustList(state.selectedActivityIds);
+            if (hasBehaviorRoster()) {
+              state.behaviorStudents.forEach(s => { s.activityIds = adjustList(s.activityIds || []); });
             }
-            generateBehaviorRecords();
+            generateBehaviorRecords(true);
             renderAll();
           });
           bGradeGroup.appendChild(btn);
@@ -12693,11 +13029,17 @@
         }
       });
 
+      // 현재 편집 대상 (명단 모드면 선택된 학생, 아니면 공통 state)
+      const curCompIds = inRosterMode ? (activeStu.competencies || []) : state.selectedCompetencies;
+      const curActIds = inRosterMode ? (activeStu.activityIds || []) : state.selectedActivityIds;
+      const curCustomActs = inRosterMode ? (activeStu.customActivities || []) : state.customActivities;
+      const curGrowth = inRosterMode ? (activeStu.growthPotential || "general") : state.growthPotentialType;
+
       // 초등 핵심역량 칩 (3열 균등 그리드, 높이 h-11 고정)
       const compGroup = document.getElementById("coreCompetencyChipGroup");
       compGroup.innerHTML = "";
       CORE_COMPETENCIES.forEach(comp => {
-        const active = state.selectedCompetencies.includes(comp.id);
+        const active = curCompIds.includes(comp.id);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = active
@@ -12705,16 +13047,74 @@
           : "chip-btn h-11 px-3 rounded-xl text-xs font-bold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-center";
         btn.textContent = comp.label;
         btn.addEventListener("click", () => {
-          if (state.selectedCompetencies.includes(comp.id)) {
-            state.selectedCompetencies = state.selectedCompetencies.filter(id => id !== comp.id);
+          if (inRosterMode) {
+            if (activeStu.competencies.includes(comp.id)) {
+              activeStu.competencies = activeStu.competencies.filter(id => id !== comp.id);
+            } else {
+              activeStu.competencies.push(comp.id);
+            }
+            generateBehaviorRecords(false);
           } else {
-            state.selectedCompetencies.push(comp.id);
+            if (state.selectedCompetencies.includes(comp.id)) {
+              state.selectedCompetencies = state.selectedCompetencies.filter(id => id !== comp.id);
+            } else {
+              state.selectedCompetencies.push(comp.id);
+            }
+            generateBehaviorRecords(true);
           }
-          generateBehaviorRecords();
           renderAll();
         });
         compGroup.appendChild(btn);
       });
+
+      // 자치 임원 활동(학급 회장·부회장 / 전교 어린이 회장·부회장 + 1학기·2학기·1·2학기 선택) 렌더링
+      const officerGrid = document.getElementById("behaviorOfficerRolesGrid");
+      if (officerGrid) {
+        const curRoles = inRosterMode ? (activeStu.officerRoles || (activeStu.officerRoles = {})) : (state.selectedOfficerRoles || (state.selectedOfficerRoles = {}));
+        officerGrid.innerHTML = "";
+        const semOptions = [
+          { val: "", label: "미선택" },
+          { val: "1학기", label: "1학기" },
+          { val: "2학기", label: "2학기" },
+          { val: "1·2학기", label: "1·2학기" }
+        ];
+        OFFICER_ROLES_META.forEach(role => {
+          const selectedSem = curRoles[role.id] || "";
+          const isAssigned = !!selectedSem;
+          const card = document.createElement("div");
+          card.className = isAssigned
+            ? "p-3 rounded-xl border-2 border-emerald-500 bg-white shadow-2xs flex flex-wrap items-center justify-between gap-2"
+            : "p-3 rounded-xl border border-emerald-200/80 bg-white/80 flex flex-wrap items-center justify-between gap-2";
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "flex items-center gap-1.5";
+          titleDiv.innerHTML = `<span class="text-sm">${role.icon}</span><span class="text-xs font-extrabold ${isAssigned ? 'text-emerald-900' : 'text-slate-700'}">${role.label}</span>`;
+          card.appendChild(titleDiv);
+
+          const btnRow = document.createElement("div");
+          btnRow.className = "flex items-center gap-1";
+          semOptions.forEach(opt => {
+            const isOptActive = selectedSem === opt.val;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = isOptActive
+              ? (opt.val ? "h-7 px-2.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold shadow-2xs transition" : "h-7 px-2 rounded-lg bg-slate-700 text-white text-[11px] font-bold transition")
+              : "h-7 px-2 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-900 text-[11px] font-bold transition";
+            b.textContent = opt.label;
+            b.addEventListener("click", () => {
+              curRoles[role.id] = opt.val;
+              if (inRosterMode) {
+                generateBehaviorRecords(false);
+              } else {
+                generateBehaviorRecords(true);
+              }
+              renderAll();
+            });
+            btnRow.appendChild(b);
+          });
+          card.appendChild(btnRow);
+          officerGrid.appendChild(card);
+        });
+      }
 
       // 활동 카테고리 탭 (5열 균등 그리드)
       document.querySelectorAll(".bcat-tab").forEach(tab => {
@@ -12748,7 +13148,7 @@
         });
       }
       currentActs.forEach(act => {
-        const isSelected = state.selectedActivityIds.includes(act.id);
+        const isSelected = curActIds.includes(act.id);
         const card = document.createElement("div");
         card.className = isSelected
           ? "p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 cursor-pointer transition flex items-center justify-between gap-3"
@@ -12766,25 +13166,36 @@
           </span>
         `;
         card.addEventListener("click", () => {
-          if (state.selectedActivityIds.includes(act.id)) {
-            state.selectedActivityIds = state.selectedActivityIds.filter(id => id !== act.id);
+          if (inRosterMode) {
+            if (activeStu.activityIds.includes(act.id)) {
+              activeStu.activityIds = activeStu.activityIds.filter(id => id !== act.id);
+            } else {
+              activeStu.activityIds.push(act.id);
+            }
+            generateBehaviorRecords(false);
           } else {
-            state.selectedActivityIds.push(act.id);
+            if (state.selectedActivityIds.includes(act.id)) {
+              state.selectedActivityIds = state.selectedActivityIds.filter(id => id !== act.id);
+            } else {
+              state.selectedActivityIds.push(act.id);
+            }
+            generateBehaviorRecords(true);
           }
-          generateBehaviorRecords();
           renderAll();
         });
         actList.appendChild(card);
       });
 
-      const totalSelected = state.selectedActivityIds.length + state.customActivities.length;
-      document.getElementById("selectedActivityCountBadge").textContent = `${totalSelected}개 활동 선택됨`;
+      const totalSelected = curActIds.length + curCustomActs.length;
+      document.getElementById("selectedActivityCountBadge").textContent = inRosterMode
+        ? `${activeStu.name} · ${totalSelected}개 활동 선택됨`
+        : `${totalSelected}개 활동 선택됨`;
 
       // 페이지 4의 선택된 활동 태그 바 렌더링
       const activeChipsBar = document.getElementById("activeBehaviorChipsContainer");
       activeChipsBar.innerHTML = "";
       const actMap = getAllBehaviorActivityMap();
-      state.selectedActivityIds.forEach(id => {
+      curActIds.forEach(id => {
         const act = actMap[id];
         if (!act) return;
         const chip = document.createElement("button");
@@ -12792,32 +13203,44 @@
         chip.className = "h-9 px-3 rounded-xl bg-white hover:bg-rose-50 text-emerald-900 hover:text-rose-800 border border-emerald-300 text-xs font-bold transition inline-flex items-center gap-1.5 shadow-2xs";
         chip.innerHTML = `<span>${act.title}</span> <span class="font-extrabold text-emerald-600">✕</span>`;
         chip.addEventListener("click", () => {
-          state.selectedActivityIds = state.selectedActivityIds.filter(x => x !== id);
-          generateBehaviorRecords();
+          if (inRosterMode) {
+            activeStu.activityIds = activeStu.activityIds.filter(x => x !== id);
+            generateBehaviorRecords(false);
+          } else {
+            state.selectedActivityIds = state.selectedActivityIds.filter(x => x !== id);
+            generateBehaviorRecords(true);
+          }
           renderAll();
         });
         activeChipsBar.appendChild(chip);
       });
 
-      state.customActivities.forEach((txt, idx) => {
+      curCustomActs.forEach((txt, idx) => {
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "h-9 px-3 rounded-xl bg-teal-50 hover:bg-rose-50 text-teal-900 hover:text-rose-800 border border-teal-300 text-xs font-bold transition inline-flex items-center gap-1.5";
         chip.innerHTML = `<span>[직접추가] ${txt.slice(0, 20)}</span> <span class="font-extrabold">✕</span>`;
         chip.addEventListener("click", () => {
-          state.customActivities.splice(idx, 1);
-          generateBehaviorRecords();
+          if (inRosterMode) {
+            activeStu.customActivities.splice(idx, 1);
+            generateBehaviorRecords(false);
+          } else {
+            state.customActivities.splice(idx, 1);
+            generateBehaviorRecords(true);
+          }
           renderAll();
         });
         activeChipsBar.appendChild(chip);
       });
 
-      document.getElementById("growthPotentialSelect").value = state.growthPotentialType;
-      document.getElementById("behaviorCountDisplayBadge").textContent = `${state.behaviorCount}명분 생성`;
-      document.getElementById("behaviorCountRange").value = String(state.behaviorCount);
+      document.getElementById("growthPotentialSelect").value = curGrowth;
+      document.getElementById("behaviorCountDisplayBadge").textContent = inRosterMode
+        ? `명단 ${state.behaviorStudents.length}명 자동 연동`
+        : `${state.behaviorCount}명분 생성`;
+      document.getElementById("behaviorCountRange").value = String(Math.min(10, state.behaviorCount));
       document.querySelectorAll(".bcount-preset-btn").forEach(btn => {
         const c = parseInt(btn.getAttribute("data-bcount"), 10);
-        if (c === state.behaviorCount) {
+        if (!inRosterMode && c === state.behaviorCount) {
           btn.className = "bcount-preset-btn h-11 rounded-xl border-2 border-emerald-600 text-xs font-extrabold bg-emerald-600 text-white flex items-center justify-center";
         } else {
           btn.className = "bcount-preset-btn h-11 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-700 flex items-center justify-center";
@@ -12841,13 +13264,13 @@
 
         const badgeHtml = mode === "subject"
           ? `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold border ${rec.badgeClass || "bg-blue-100 text-blue-800 border-blue-300"}">성취수준: ${rec.levelLabel || "상"}</span>`
-          : `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">${state.selectedActivityIds.length + state.customActivities.length}개 활동 반영</span>`;
+          : `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">역량 ${rec.compCount != null ? rec.compCount : state.selectedCompetencies.length}개 · 활동 ${rec.actCount != null ? rec.actCount : (state.selectedActivityIds.length + state.customActivities.length)}개 반영</span>`;
 
         card.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-lg ${mode === "subject" ? "bg-blue-600" : "bg-emerald-600"} text-white text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
-              <span class="text-xs font-extrabold text-slate-900">학생 ${idx + 1} 개별 수정 박스</span>
+              <span class="text-xs font-extrabold text-slate-900">${rec.studentName ? `${idx + 1}번 ${rec.studentName}` : `학생 ${idx + 1}`} 개별 수정 박스</span>
               ${badgeHtml}
             </div>
             <div class="flex items-center gap-2">
@@ -12870,6 +13293,9 @@
 
         textarea.addEventListener("input", (e) => {
           rec.text = e.target.value;
+          if (mode === "behavior" && hasBehaviorRoster() && state.behaviorStudents[idx]) {
+            state.behaviorStudents[idx].text = rec.text;
+          }
           const cLen = rec.text.length;
           const bLen = calcNeisBytes(rec.text);
           byteCounter.textContent = `${cLen}자 · ${bLen} Byte`;
@@ -12885,6 +13311,9 @@
           } else {
             state.behaviorVariationSeed += 1;
             rec.text = buildSingleBehaviorSentence(idx, state.behaviorVariationSeed * 5);
+            if (hasBehaviorRoster() && state.behaviorStudents[idx]) {
+              state.behaviorStudents[idx].text = rec.text;
+            }
           }
           saveStateToCache();
           renderAll();
@@ -12937,7 +13366,7 @@
         col3.textContent = "교과학습발달상황 (세부능력 및 특기사항)";
       } else {
         docTitle.textContent = "행동특성 및 종합의견 기록표";
-        docMeta.textContent = `대상: 초등학교 전 학년 공통 · 반영 활동: ${state.selectedActivityIds.length + state.customActivities.length}개 초등 교육과정 활동 · 기준: 2026 기재요령`;
+        docMeta.textContent = hasBehaviorRoster() ? `대상: 초등학교 ${state.behaviorGrade || 6}학년 (학급 명단 ${state.behaviorStudents.length}명 개별 맞춤 반영) · 기준: 2026 기재요령` : `대상: 초등학교 ${state.behaviorGrade || 6}학년 · 반영 활동: ${state.selectedActivityIds.length + state.customActivities.length}개 초등 교육과정 활동 · 기준: 2026 기재요령`;
         col2.textContent = "구분";
         col3.textContent = "행동특성 및 종합의견";
       }
@@ -12949,7 +13378,7 @@
         const bLen = calcNeisBytes(rec.text || "");
         const col2Text = mode === "subject"
           ? `<div class="font-bold text-slate-900">${state.subjectName}</div><div class="text-[11px] text-slate-500">${rec.levelLabel || ""}</div>`
-          : `<div class="font-bold text-slate-900">학생 ${idx + 1}</div><div class="text-[11px] text-slate-500">초등 행특</div>`;
+          : `<div class="font-bold text-slate-900">${rec.studentName ? rec.studentName : `학생 ${idx + 1}`}</div><div class="text-[11px] text-slate-500">${state.behaviorGrade || 6}학년 행특</div>`;
 
         tr.innerHTML = `
           <td class="border border-slate-400 px-2 py-2.5 text-center font-sans font-bold text-slate-700">${idx + 1}</td>
@@ -16470,7 +16899,7 @@
         } else {
           // 페이지 5(편집기)에서 클릭 시 전체 복사
           const list = state.activeBranch === "subject" ? state.subjectRecords : state.behaviorRecords;
-          const joined = list.map((r, idx) => `[학생 ${idx + 1}] ${r.text}`).join("\n\n");
+          const joined = list.map((r, idx) => `[${r.studentName ? `${idx + 1}번 ${r.studentName}` : `학생 ${idx + 1}`}] ${r.text}`).join("\n\n");
           copyTextToClipboard(joined, `전체 ${list.length}개 문구가 클립보드에 일괄 복사되었습니다.`);
         }
       });
@@ -16744,7 +17173,54 @@
         });
       });
 
-      // 행동특성 탭: 직접 활동 추가
+      // 행동특성 탭: 학급 학생 명단 적용 / 예시 / 비우기 / 이전·다음 학생 전환
+      const btnApplyRoster = document.getElementById("btnApplyBehaviorRoster");
+      if (btnApplyRoster) {
+        btnApplyRoster.addEventListener("click", () => {
+          const raw = document.getElementById("behaviorRosterInput").value;
+          parseAndApplyBehaviorRoster(raw);
+        });
+      }
+      const btnSampleRoster = document.getElementById("btnLoadSampleRoster");
+      if (btnSampleRoster) {
+        btnSampleRoster.addEventListener("click", () => {
+          const sample = "김민준, 이서연, 박도윤, 최지우, 정하윤";
+          document.getElementById("behaviorRosterInput").value = sample;
+          parseAndApplyBehaviorRoster(sample);
+        });
+      }
+      const btnClearRoster = document.getElementById("btnClearBehaviorRoster");
+      if (btnClearRoster) {
+        btnClearRoster.addEventListener("click", () => {
+          state.behaviorStudents = [];
+          state.activeBehaviorStudentIdx = 0;
+          state.behaviorCount = 3;
+          document.getElementById("behaviorRosterInput").value = "";
+          generateBehaviorRecords(true);
+          renderAll();
+          showToast("명단이 비워져 공통 생성 모드로 전환되었습니다.", "info");
+        });
+      }
+      const btnPrevStu = document.getElementById("btnPrevBehaviorStudent");
+      if (btnPrevStu) {
+        btnPrevStu.addEventListener("click", () => {
+          if (!hasBehaviorRoster()) return;
+          state.activeBehaviorStudentIdx = (state.activeBehaviorStudentIdx - 1 + state.behaviorStudents.length) % state.behaviorStudents.length;
+          saveStateToCache();
+          renderAll();
+        });
+      }
+      const btnNextStu = document.getElementById("btnNextBehaviorStudent");
+      if (btnNextStu) {
+        btnNextStu.addEventListener("click", () => {
+          if (!hasBehaviorRoster()) return;
+          state.activeBehaviorStudentIdx = (state.activeBehaviorStudentIdx + 1) % state.behaviorStudents.length;
+          saveStateToCache();
+          renderAll();
+        });
+      }
+
+      // 행동특성 탭: 직접 활동 추가 (명단 모드일 때는 현재 선택된 학생에게 개별 추가)
       document.getElementById("btnAddCustomActivity").addEventListener("click", () => {
         const inp = document.getElementById("customActivityInput");
         const val = (inp.value || "").trim();
@@ -16752,26 +17228,47 @@
           showToast("추가할 학급 활동이나 관찰 내용을 입력해 주세요.", "warn");
           return;
         }
-        state.customActivities.push(val);
+        const activeStu = getActiveBehaviorStudent();
+        if (activeStu) {
+          activeStu.customActivities.push(val);
+          generateBehaviorRecords(false);
+          showToast(`${activeStu.name} 학생의 행동특성에 직접 입력한 활동이 즉시 반영되었습니다.`, "success");
+        } else {
+          state.customActivities.push(val);
+          generateBehaviorRecords(true);
+          showToast("직접 입력하신 활동이 문장 조합에 즉시 반영되었습니다.", "success");
+        }
         inp.value = "";
-        generateBehaviorRecords();
         renderAll();
-        showToast("직접 입력하신 활동이 문장 조합에 즉시 반영되었습니다.", "success");
       });
 
       // 행동특성 탭: 전체 선택 해제
       document.getElementById("btnClearBehaviorActivities").addEventListener("click", () => {
-        state.selectedActivityIds = [];
-        state.customActivities = [];
-        generateBehaviorRecords();
+        const activeStu = getActiveBehaviorStudent();
+        if (activeStu) {
+          activeStu.activityIds = [];
+          activeStu.customActivities = [];
+          generateBehaviorRecords(false);
+          showToast(`${activeStu.name} 학생의 선택 활동이 해제되었습니다.`, "info");
+        } else {
+          state.selectedActivityIds = [];
+          state.customActivities = [];
+          generateBehaviorRecords(true);
+          showToast("선택된 활동이 해제되었습니다. 페이지 2에서 원하는 활동을 선택해 주세요.", "info");
+        }
         renderAll();
-        showToast("선택된 활동이 해제되었습니다. 페이지 2에서 원하는 활동을 선택해 주세요.", "info");
       });
 
-      // 행동특성 탭: 발전가능성 드롭다운
+      // 행동특성 탭: 발전가능성 드롭다운 (명단 모드일 때는 현재 선택된 학생에게 개별 반영)
       document.getElementById("growthPotentialSelect").addEventListener("change", (e) => {
-        state.growthPotentialType = e.target.value;
-        generateBehaviorRecords();
+        const activeStu = getActiveBehaviorStudent();
+        if (activeStu) {
+          activeStu.growthPotential = e.target.value;
+          generateBehaviorRecords(false);
+        } else {
+          state.growthPotentialType = e.target.value;
+          generateBehaviorRecords(true);
+        }
         renderAll();
       });
 
@@ -16811,7 +17308,7 @@
       // 편집기: 전체 문구 일괄 복사
       document.getElementById("btnCopyAllRecords").addEventListener("click", () => {
         const list = state.activeBranch === "subject" ? state.subjectRecords : state.behaviorRecords;
-        const joined = list.map((r, idx) => `[학생 ${idx + 1}] ${r.text}`).join("\n\n");
+        const joined = list.map((r, idx) => `[${r.studentName ? `${idx + 1}번 ${r.studentName}` : `학생 ${idx + 1}`}] ${r.text}`).join("\n\n");
         copyTextToClipboard(joined, `전체 ${list.length}개 문구가 클립보드에 일괄 복사되었습니다.`);
       });
 
@@ -16828,7 +17325,7 @@
           if (state.activeBranch === "subject") {
             return `${idx + 1},${state.subjectGrade}학년,${state.subjectName},${r.levelLabel},${safeText},${cLen},${bLen}`;
           } else {
-            return `${idx + 1},학생 ${idx + 1},${state.selectedActivityIds.length}개 활동,${safeText},${cLen},${bLen}`;
+            return `${idx + 1},${r.studentName || `학생 ${idx + 1}`},${r.actCount != null ? r.actCount : state.selectedActivityIds.length}개 활동,${safeText},${cLen},${bLen}`;
           }
         }).join("\n");
         const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
